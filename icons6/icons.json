@@ -170,6 +170,12 @@
    "sf:record.circle"
   ],
   [
+   "soundplayer",
+   "SND",
+   "PLY",
+   "sf:cursorarrow"
+  ],
+  [
    "g815",
    "LIG",
    "HTS",
@@ -503,7 +509,8 @@
    "apps": [
     "kmrouter",
     "groqqueen",
-    "cleanstart"
+    "cleanstart",
+    "soundplayer"
    ],
    "note": "Marko 12.11.2026: black, text over it, and a cursor. The gate between his hands and Claude's."
   }

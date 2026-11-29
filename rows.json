@@ -330,6 +330,15 @@
    "bundle": "community.auroville.mantrasoundrecorder"
   },
   {
+   "key": "soundplayer",
+   "name": "Sound Player (Mantra) (open a sound file, see its waveform, play it)",
+   "group": "Audio Production",
+   "kind": "app",
+   "app": "/Applications/Sound Player (Mantra).app",
+   "about": "Waveform with zoom and loop selection, seek, previous and next file in the folder, volume, speed; files are only read",
+   "bundle": "community.auroville.mantrasoundplayer"
+  },
+  {
    "key": "g815",
    "name": "G815 Lights (every key of the Logitech G815 its own still colour)",
    "group": "Keyboard and mouse",
