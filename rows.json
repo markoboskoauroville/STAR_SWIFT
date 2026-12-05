@@ -679,6 +679,15 @@
    "app": "/Applications/Queen.app",
    "about": "Queen, formerly Groq/Queen AI Studio (Mantra): chat, her skills, WhatsApp drafts, API 127.0.0.1:8765",
    "bundle": "community.auroville.groqaistudio"
+  },
+  {
+   "key": "audiopluginhost",
+   "name": "Audio Plugin Host (Mantra) (any plugin on a sound file, driven from Python; see it work)",
+   "group": "Audio Production",
+   "kind": "app",
+   "app": "/Applications/Audio Plugin Host (Mantra).app",
+   "about": "Python API host for the Mac's VST3/AU plugins (Gullfoss, FabFilter, RX 11, Master Plan) via pedalboard: open, set parameters, process files offline; the window shows every action live, the chain, the job and its meters; API 127.0.0.1:8968, command aphost",
+   "bundle": "community.auroville.audiopluginhost"
   }
  ],
  "exclusive": [
