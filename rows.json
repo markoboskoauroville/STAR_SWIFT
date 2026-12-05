@@ -33,7 +33,16 @@
    "app": "/Applications/Swift Matrix (Mantra).app",
    "about": "A simple task manager: every app running and everything that starts at login, each with QUIT and AUTO-START",
    "bundle": "community.auroville.swiftmatrix"
+  },  {
+   "key": "taskviewer",
+   "name": "Task Viewer (Mantra) (what is running and how much processor each uses)",
+   "group": "Mac",
+   "kind": "app",
+   "app": "/Applications/Task Viewer (Mantra).app",
+   "about": "A viewer only: every application and tool that runs, helpers added up, its share of the whole Mac's processor as a number and a bar, biggest first; never kills anything",
+   "bundle": "community.auroville.taskviewer"
   },
+
   {
    "key": "mouse",
    "name": "Automated Mouse Actions",
@@ -357,6 +366,15 @@
    "bundle": "community.auroville.keyboardmonitor"
   },
   {
+   "key": "keyboardlight",
+   "name": "Keyboard Light Service (Mantra) (Fn+F1 / Fn+F2 change the MacBook keyboard light; no icon)",
+   "group": "Keyboard and mouse",
+   "kind": "app",
+   "app": "/Applications/Keyboard Light Service (Mantra).app",
+   "about": "Background service, no Dock or menu bar icon: Fn+F1 darker, Fn+F2 brighter keyboard light in 1/16 steps; plain F1/F2 untouched; kbdctl status|up|down|set N",
+   "bundle": "community.auroville.keyboardlight"
+  },
+  {
    "key": "webcamviewer",
    "name": "Webcam Recorder (Mantra) (any camera and sound input, recorded H.265 with time code)",
    "group": "Mac",
@@ -409,6 +427,15 @@
    "about": "Checks every lesson of the course against LESSON<N>: Complete / Missing / partial, DOWNLOAD MISSING or per lesson, never the same file twice (videos by duration); videos through Video DownloadHelper's ffmpeg, Notation PDFs",
    "app": "/Applications/Yshai Afterman Percussion School (Mantra).app",
    "bundle": "community.auroville.yshaischool"
+  },
+  {
+   "key": "alfaplugins",
+   "name": "ALFA Plugin Watcher (Mantra) (free plugin releases, checked at login and opened in Firefox for manual download)",
+   "group": "Audio Production",
+   "kind": "app",
+   "about": "Watches ALFA TriggerPan, subALFA Submerge and ALFA satBand for Coming soon to become FREE or DOWNLOAD; opens Firefox once and never downloads automatically",
+   "app": "/Applications/ALFA Plugin Watcher (Mantra).app",
+   "bundle": "community.auroville.alfapluginwatcher"
   },
   {
    "key": "timer",
