@@ -42,6 +42,15 @@
    "about": "A viewer only: every application and tool that runs, helpers added up, its share of the whole Mac's processor as a number and a bar, biggest first; never kills anything",
    "bundle": "community.auroville.taskviewer"
   },
+  {
+   "key": "dispatcher",
+   "name": "Dispatcher (Mantra) (who may use the shared things now, and what the AI services cost)",
+   "group": "Mac",
+   "kind": "app",
+   "app": "/Applications/Dispatcher (Mantra).app",
+   "about": "Gives each shared thing (websites, keyboard, windows, Macro Recorder, renders) one holder at a time in a fair queue, and shows the AI spending per project",
+   "bundle": "community.auroville.dispatcher"
+  },
 
   {
    "key": "mouse",
