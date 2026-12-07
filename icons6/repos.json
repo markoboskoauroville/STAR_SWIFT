@@ -26,6 +26,7 @@
  "spectral": "SPECTRAL_ANALYZER/build.sh",
  "soundrecorder": "MANTRA_SOUND_RECORDER/build.sh",
  "soundplayer": "SOUND_PLAYER/build.sh",
+ "alfaplugins": "ALFA_PLUGIN_WATCHER/build.sh",
  "g815": "G815_LIGHTS/build.sh",
  "keyboardmonitor": "KEYBOARD_MONITOR/build.sh",
  "webcamviewer": "WEB_CAM_VIEWER/build.sh",

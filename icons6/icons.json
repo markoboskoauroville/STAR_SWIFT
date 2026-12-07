@@ -170,6 +170,12 @@
    "sf:record.circle"
   ],
   [
+   "alfaplugins",
+   "ALF",
+   "PLG",
+   "sf:waveform"
+  ],
+  [
    "soundplayer",
    "SND",
    "PLY",
@@ -451,6 +457,7 @@
    "apps": [
     "spectral",
     "soundrecorder",
+    "alfaplugins",
     "stemseparation",
     "soundlink"
    ]
