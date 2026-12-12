@@ -101,7 +101,7 @@
    "appledoor",
    "APL",
    "DOR",
-   "sf:apple.logo"
+   "sf:door.left.hand.open"
   ],
   [
    "freedom",
@@ -396,6 +396,42 @@
    "CLE",
    "STA",
    "sf:power"
+  ],
+  [
+   "crystalbells",
+   "CRY",
+   "BEL",
+   "sf:bell.fill"
+  ],
+  [
+   "ethnosongsheets",
+   "ETH",
+   "SNG",
+   "sf:music.note.list"
+  ],
+  [
+   "hemisyncmonitor",
+   "HMI",
+   "SYN",
+   "sf:waveform.path.ecg"
+  ],
+  [
+   "keyboardlight",
+   "KEY",
+   "LGT",
+   "sf:light.max"
+  ],
+  [
+   "routermode",
+   "ROU",
+   "MOD",
+   "sf:wifi.router.fill"
+  ],
+  [
+   "sessionhub",
+   "SES",
+   "HUB",
+   "sf:point.3.connected.trianglepath.dotted"
   ]
  ],
  "categories": {
@@ -421,7 +457,8 @@
     "claudemon",
     "agentmgr",
     "talkmode",
-    "claudecontrol"
+    "claudecontrol",
+    "sessionhub"
    ]
   },
   "DaVinci Resolve": {
@@ -459,7 +496,9 @@
     "soundrecorder",
     "alfaplugins",
     "stemseparation",
-    "soundlink"
+    "soundlink",
+    "crystalbells",
+    "hemisyncmonitor"
    ]
   },
   "DJ and music": {
@@ -476,7 +515,8 @@
     "gradingtutorial",
     "cqtutorial",
     "yshai",
-    "indianmantras"
+    "indianmantras",
+    "ethnosongsheets"
    ]
   },
   "Keyboard and mouse": {
@@ -488,7 +528,8 @@
     "keyboardmonitor",
     "controllermapper",
     "macrorecorder",
-    "streamdeckremote"
+    "streamdeckremote",
+    "keyboardlight"
    ]
   },
   "Mac tools": {
@@ -508,7 +549,8 @@
     "codefiller",
     "netaggregate",
     "chromiumvm",
-    "vmrouter"
+    "vmrouter",
+    "routermode"
    ]
   },
   "Between Marko and Claude": {
