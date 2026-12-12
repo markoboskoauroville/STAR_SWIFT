@@ -563,5 +563,30 @@
    ],
    "note": "Marko 12.11.2026: black, text over it, and a cursor. The gate between his hands and Claude's."
   }
+ },
+ "names": {
+  "crystalbells": "Crystal Bells",
+  "ethnosongsheets": "Ethno Song Sheets",
+  "hemisyncmonitor": "Hemi-Sync Recording Monitor",
+  "keyboardlight": "Keyboard Light Service",
+  "routermode": "Router Mode",
+  "sessionhub": "Session Hub",
+  "kmrouter": "Keyboard and Mouse Router",
+  "groqqueen": "Queen",
+  "soundlink": "Sound Link",
+  "claudecontrol": "Claude Control",
+  "ndimonitor": "NDI Monitor"
+ },
+ "paths": {
+  "kmrouter": "/Applications/Keyboard and Mouse Router (Mantra).app",
+  "groqqueen": "/Applications/Queen.app",
+  "soundlink": "/Applications/Sound Link (Mantra).app",
+  "claudecontrol": "/Applications/Claude Control (Mantra).app",
+  "crystalbells": "/Applications/Crystal Bells.app",
+  "ethnosongsheets": "/Applications/Ethno Song Sheets (Mantra).app",
+  "hemisyncmonitor": "/Applications/Hemi-Sync Recording Monitor (Mantra).app",
+  "keyboardlight": "/Applications/Keyboard Light Service (Mantra).app",
+  "routermode": "/Applications/Router Mode (Mantra).app",
+  "sessionhub": "/Applications/Session Hub (Mantra).app"
  }
 }
