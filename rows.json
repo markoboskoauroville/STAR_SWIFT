@@ -361,7 +361,7 @@
    "name": "G815 Lights (every key of the Logitech G815 its own still colour)",
    "group": "Keyboard and mouse",
    "kind": "app",
-   "app": "~/Developer/G815_LIGHTS/build/G815 Lights.app",
+   "app": "/Applications/G815 Lights.app",
    "about": "Every key of the G815 its own still colour and brightness, three banks M1 M2 M3, painted at every start",
    "bundle": "community.auroville.g815lights"
   },
