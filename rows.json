@@ -33,7 +33,8 @@
    "app": "/Applications/Swift Matrix (Mantra).app",
    "about": "A simple task manager: every app running and everything that starts at login, each with QUIT and AUTO-START",
    "bundle": "community.auroville.swiftmatrix"
-  },  {
+  },
+  {
    "key": "taskviewer",
    "name": "Task Viewer (Mantra) (what is running and how much processor each uses)",
    "group": "Mac",
@@ -51,7 +52,6 @@
    "about": "Gives each shared thing (websites, keyboard, windows, Macro Recorder, renders) one holder at a time in a fair queue, and shows the AI spending per project",
    "bundle": "community.auroville.dispatcher"
   },
-
   {
    "key": "mouse",
    "name": "Automated Mouse Actions",
@@ -436,6 +436,15 @@
    "about": "Checks every lesson of the course against LESSON<N>: Complete / Missing / partial, DOWNLOAD MISSING or per lesson, never the same file twice (videos by duration); videos through Video DownloadHelper's ffmpeg, Notation PDFs",
    "app": "/Applications/Yshai Afterman Percussion School (Mantra).app",
    "bundle": "community.auroville.yshaischool"
+  },
+  {
+   "key": "jambox",
+   "name": "Jambox (Mantra) (record a drum loop with SPACE, Magenta builds a band around it)",
+   "group": "Percussions",
+   "kind": "app",
+   "about": "Looping pedal: SPACE, play, SPACE; the loop is found and Google Magenta RealTime 3, on this Mac, adds one instrument after another; number keys switch them, Enter records the arrangement, export for Ableton Live; three skins; http://127.0.0.1:8981",
+   "app": "/Applications/Jambox (Mantra).app",
+   "bundle": "community.auroville.jambox"
   },
   {
    "key": "alfaplugins",
