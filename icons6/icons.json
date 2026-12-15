@@ -432,6 +432,12 @@
    "SES",
    "HUB",
    "sf:point.3.connected.trianglepath.dotted"
+  ],
+  [
+   "videodj",
+   "VID",
+   "DJM",
+   "sf:film"
   ]
  ],
  "categories": {
@@ -478,7 +484,8 @@
     "emmonitor",
     "webcamviewer",
     "mantravirtualcam",
-    "ndimonitor"
+    "ndimonitor",
+    "videodj"
    ]
   },
   "Ableton and MIDI": {
@@ -575,7 +582,8 @@
   "groqqueen": "Queen",
   "soundlink": "Sound Link",
   "claudecontrol": "Claude Control",
-  "ndimonitor": "NDI Monitor"
+  "ndimonitor": "NDI Monitor",
+  "videodj": "Video DJ"
  },
  "paths": {
   "kmrouter": "/Applications/Keyboard and Mouse Router (Mantra).app",
@@ -587,6 +595,7 @@
   "hemisyncmonitor": "/Applications/Hemi-Sync Recording Monitor (Mantra).app",
   "keyboardlight": "/Applications/Keyboard Light Service (Mantra).app",
   "routermode": "/Applications/Router Mode (Mantra).app",
-  "sessionhub": "/Applications/Session Hub (Mantra).app"
+  "sessionhub": "/Applications/Session Hub (Mantra).app",
+  "videodj": "/Applications/Video DJ (Mantra).app"
  }
 }
