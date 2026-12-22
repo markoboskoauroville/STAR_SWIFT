@@ -317,7 +317,7 @@
    "group": "Claude",
    "kind": "app",
    "about": "F1: talk, F1 again: what you said is cleaned in your style and typed where the cursor is; the speakers go to 6 % while it listens",
-   "app": "/Applications/Voice to Text (Mantra).app",
+   "app": "/Applications/Vox to Txt (Mantra).app",
    "bundle": "com.mantra.voicetotext"
   },
   {
@@ -631,7 +631,7 @@
    "name": "Mantra Remote Viewing",
    "group": "Mac",
    "kind": "app",
-   "app": "/Applications/Mantra Remote Viewing.app",
+   "app": "/Applications/Remote Viewing (Mantra).app",
    "about": "The Chrome computer in Oracle Cloud: its screen in a window, clipboard shared both ways, files dropped on it go to the VM",
    "bundle": "community.auroville.chromiumvm"
   },
