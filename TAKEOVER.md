@@ -3,6 +3,8 @@
 **State, 23.12.2026: v19.** The last menu row is **Quit Star**: it quits the star alone (Marko: "It should only quit the
 Start menu, not close every application"). Check: `python3 tools/check_quit.py`. It comes back with
 `launchctl kickstart gui/$(id -u)/com.mantra.star`.
+Tested 23.12.2026: v18 asked "Star (Mantra) v19 is ready" (Update / Later) 7 s after its start and Update installed it;
+Quit Star pressed by Accessibility under the guard: the star gone, the 16 other apps kept their pids, kickstart brought it back.
 
 **State, 23.12.2026: v18.** Star registers itself at login: `app/Login.swift` writes `~/Library/LaunchAgents/com.mantra.star.plist`
 when missing and loads it (v17 and before registered nothing; on 5.12.2026 the hand-copied file was moved to
