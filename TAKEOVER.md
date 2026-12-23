@@ -1,5 +1,9 @@
 # TAKEOVER: Star (Mantra)
 
+**State, 23.12.2026: v19.** The last menu row is **Quit Star**: it quits the star alone (Marko: "It should only quit the
+Start menu, not close every application"). Check: `python3 tools/check_quit.py`. It comes back with
+`launchctl kickstart gui/$(id -u)/com.mantra.star`.
+
 **State, 23.12.2026: v18.** Star registers itself at login: `app/Login.swift` writes `~/Library/LaunchAgents/com.mantra.star.plist`
 when missing and loads it (v17 and before registered nothing; on 5.12.2026 the hand-copied file was moved to
 `~/Library/LaunchAgents.disabled` and switched off, by whom is not known). A later `launchctl disable` (Swift Matrix,
@@ -119,8 +123,7 @@ this: David Star through triangles ... I click, and it opens up from the bottom 
   only asks it to remember after a direct open or quit. When Hammerspoon is gone, this app writes them once a
   minute and restores the remembered Swift apps at its own launch, half a second apart.
 - **Rows:** Launcher (the ⌥Space box), Star Monitor, the folders, All off, folders or one list, Go to the folder,
-  the version (`v1`, opens this repository), Quit everything (with Hammerspoon up: the Lua star's own quitAll writes
-  the desk and quits Hammerspoon, then this star quits; without it: the desk is written, the Swift apps quit).
+  the version (`v1`, opens this repository), Quit Star (v19: the star alone; the apps it opened and Hammerspoon stay).
 - A Lua row is grey with "(Hammerspoon is off)" when Hammerspoon is not running.
 
 ## Build

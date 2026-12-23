@@ -217,3 +217,10 @@ The two Lua rows (mackie, midikeys) are taken out of rows.json: both tools are i
 
 16.11.2026 (Marko, 16.11.2026): "Please with all my apps on the menu bar, make a comprehensive pop-up menu. When I hover over, I want to see what is it and what is it doing." and "for my apps always make a pipes before and after so I know where one app ends and other begins."
 **Status:** saved first; building in v16 (HoverCard kit, pipes around the star).
+
+## 23.12.2026: the last row quits only the Star
+
+> "This is an outdated command in the Start menu. It should only quit the Start menu, not close every application. That is nonsense because now the Start menu is kind of a side helper application." (Marko, 23.12.2026)
+
+**Why:** the Star is now a side helper; its last row stopped every app it had opened and Hammerspoon.
+**Status:** v19: the row reads "Quit Star" and terminates the Star alone; quitEverything is removed (it had one caller). Check: tools/check_quit.py.

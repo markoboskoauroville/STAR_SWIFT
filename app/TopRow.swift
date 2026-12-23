@@ -3,7 +3,7 @@
 // ✕, in the title bar of its one window (MENU BAR ORDER) beside the traffic lights, as MANTRA_SOUND_RECORDER's TopRow (MANTRA_MANIFEST
 // swift-apps.md, "The first row of every app"), here in AppKit. Every word is a real NSButton, so Accessibility presses
 // it by its identifier: `off`, `top`, `close`. The star needs no permission, so PERMISSIONS stays hidden. OFF quits the
-// star only (no app it opened is touched); "Quit everything" in its menu is the other, wider way out.
+// star only (no app it opened is touched), as "Quit Star", the last row of its menu, does.
 import AppKit
 
 enum Ink {

@@ -20,8 +20,9 @@ import AppKit
 // every application"): the star's one window, MENU BAR ORDER, gets the first row ON OFF … Star … TOP ✕ (TopRow.swift).
 // The star itself still only opens: OFF quits the star alone, the rows' clicks are unchanged.
 // v13 (4.11.2026): Launcher (Mantra) is the first row, above Swift Matrix
+// v19 (23.12.2026, Marko: "It should only quit the Start menu, not close every application"): the last row is Quit Star
 // v18 (23.12.2026): the star registers itself to start at login (Login.swift) and asks to update at start
-let VERSION = 18
+let VERSION = 19
 let APP_NAME = "Star (Mantra)"
 let HOME = NSHomeDirectory()
 let CONF = HOME + "/.config"
@@ -366,21 +367,6 @@ final class Star {
             }
         }
     }
-    // the desk is written down first, then everything stops; tomorrow it comes back
-    func quitEverything() {
-        // v2: the desk is written first (the Swift apps here, the Lua ones by the Lua star), then everything stops
-        remember(); clock()
-        poweringOff = true                         // v4: the desk is written; the apps quitting now must not change it
-        for r in rows where r.kind == "app" && r.key != "launcher" && isOn(r) { stop(r) }
-        if hsAlive() {
-            DispatchQueue.global().async {
-                hs("STAR.quitAll()", timeout: 30)    // the Lua star writes its own keys, stops its apps, quits Hammerspoon
-                DispatchQueue.main.async { NSApp.terminate(nil) }
-            }
-        } else {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 1) { NSApp.terminate(nil) }
-        }
-    }
     var foldersOn: Bool {
         ((readJSON(GROUPS_FILE) as? [String: Any])?["folders"] as? Bool) ?? true
     }
@@ -619,7 +605,7 @@ final class Controller: NSObject, NSMenuDelegate {
         let v = add(m, "Star (Mantra)  v\(VERSION)") { NSWorkspace.shared.open(URL(string: REPO_URL)!) }
         v.attributedTitle = NSAttributedString(string: v.title, attributes: [.foregroundColor: NSColor.tertiaryLabelColor, .font: NSFont.menuFont(ofSize: 11)])
         m.addItem(.separator())
-        add(m, star.hsUp ? "Quit everything (the apps, Hammerspoon, this star)" : "Quit everything (the apps, then this star)") { self.star.quitEverything() }
+        add(m, "Quit Star") { NSApp.terminate(nil) }
     }
 
     // v15: RELOAD, and the same by itself when star-rows.json / star-order.json / star-groups.json change
