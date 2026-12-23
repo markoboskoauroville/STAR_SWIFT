@@ -9,7 +9,7 @@
   <key>Label</key><string>com.mantra.star</string>
   <key>ProgramArguments</key>
   <array>
-    <string>/usr/bin/open</string><string>-a</string><string>/Applications/Star (Mantra).app</string>
+    <string>/usr/bin/open</string><string>-g</string><string>-a</string><string>/Applications/Star (Mantra).app</string>
   </array>
   <key>RunAtLoad</key><true/>
   <key>KeepAlive</key><false/>

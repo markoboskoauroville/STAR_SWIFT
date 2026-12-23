@@ -9,7 +9,7 @@
 // one row and no code.
 //
 // THE FILES ARE SHARED, EACH STAR WRITES ITS OWN KEYS (v2, 13.10.2026: "make a replacement for Luastar with
-// Swiftstar"). This app is the only star in the menu bar and starts at login (LaunchAgent community.auroville.star).
+// Swiftstar"). This app is the only star in the menu bar and starts at login (LaunchAgent com.mantra.star, Login.swift).
 // star-running.json (what comes back) and star-time.json (how long each runs) keep the Lua star's formats: this app
 // writes and restores its kind-"app" rows, keeping the other keys as they are; Hammerspoon, headless now, hosts the
 // kind-"lua" rows that are not converted yet and merges only their keys (MANTRA_STAR star.lua).
@@ -20,7 +20,9 @@ import AppKit
 // every application"): the star's one window, MENU BAR ORDER, gets the first row ON OFF … Star … TOP ✕ (TopRow.swift).
 // The star itself still only opens: OFF quits the star alone, the rows' clicks are unchanged.
 // v13 (4.11.2026): Launcher (Mantra) is the first row, above Swift Matrix
-let VERSION = 17
+// v18 (23.12.2026): the star registers itself to start at login (Login.swift) and asks to update at start
+let VERSION = 18
+let APP_NAME = "Star (Mantra)"
 let HOME = NSHomeDirectory()
 let CONF = HOME + "/.config"
 let ROWS_FILE = CONF + "/star-rows.json"
@@ -716,4 +718,6 @@ if let i = CommandLine.arguments.firstIndex(of: "--menubar-shot"), i + 1 < Comma
 }
 if CommandLine.arguments.contains("--print-menu") { controller.printMenu(); exit(0) }
 controller.setup()
+Login.applyAtStart()
+Updater.checkAtStart()
 app.run()

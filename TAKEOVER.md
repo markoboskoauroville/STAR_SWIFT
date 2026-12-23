@@ -1,5 +1,10 @@
 # TAKEOVER: Star (Mantra)
 
+**State, 23.12.2026: v18.** Star registers itself at login: `app/Login.swift` writes `~/Library/LaunchAgents/com.mantra.star.plist`
+when missing and loads it (v17 and before registered nothing; on 5.12.2026 the hand-copied file was moved to
+`~/Library/LaunchAgents.disabled` and switched off, by whom is not known). A later `launchctl disable` (Swift Matrix,
+Clean Start) is respected. It asks to update at start (`app/Updater.swift`). Check: `python3 tools/check_login.py`.
+
 **State, 31.10.2026: v10.** Fixed places in the menu bar (app/MenuBar.swift). Relaunched: old pid 81209, new pid 81409
 (v10's first relaunch: 45468 → 80076). Measured: Clock, Control Centre, the star, SoundSource, on both screens.
 **Marko to try:** Menu bar order… in the star; drag, SAVE ORDER, REORDER. **Can be ordered:** Hot, Tailscale,
