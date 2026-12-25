@@ -6,7 +6,7 @@
  "download": "DOWNLOAD_MONITOR/build.sh",
  "netaggregate": "connection-keeper/build.sh",
  "starapi": "STAR_API/mac/build.sh",
- "resolveactions": "DAVINCI_RESOLVE_ACTIONS/build.sh",
+ "resolveactions": "DAVINCI_RESOLVE_ASSISTANT/build.sh",
  "gradingtutorial": "RESOLVE_GRADING_TUTORIAL/build.sh",
  "e16resolve": "OXI_CONTROLLER/build.sh",
  "cloning": "VOICE_CLONING/build.sh",
