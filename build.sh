@@ -26,6 +26,10 @@ cat > "$APP/Contents/Info.plist" <<PL
 PL
 cp icon/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
 cp rows.json "$APP/Contents/Resources/rows.json"
+# the star's page: the shared panel module and the design kit go in UNCHANGED (modules/mini-web-pages.md)
+mkdir -p "$APP/Contents/Resources/web/ui"; cp web/index.html "$APP/Contents/Resources/web/"
+cp "$HOME/Developer/MANTRA_MANIFEST/modules/ui/panels/panels.js" "$HOME/Developer/MANTRA_MANIFEST/modules/ui/panels/panels.css" \
+   "$HOME/Developer/MANTRA_PRODUCTION_DESIGN_GUIDE/kit/mantra.css" "$APP/Contents/Resources/web/ui/"
 codesign --force -s "${SIGN:-Mantra Apps}" "$APP"
 [ -n "$NO_INSTALL" ] && { echo "built $APP (v$V), not installed"; exit 0; }
 mkdir -p "$HOME/.config"; cp rows.json "$HOME/.config/star-rows.json"

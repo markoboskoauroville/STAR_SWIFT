@@ -12,6 +12,9 @@
 // apps at login, Swift Matrix's ALWAYS / NEVER, the companions of a host application, the exclusive groups, All off, the
 // toggle from outside, and the quit-and-reopen of REORDER (MenuBar.swift). Test: tools/check_no_auto.py.
 //
+// v21 (26.12.2026): the menu is gone. A click on the star opens ONE mini web page with every app in its folder's panel
+// (Page.swift, web/index.html, test tests/page_test.cjs); a right click has Quit Star and nothing else.
+//
 // THE FILES ARE SHARED, EACH STAR WRITES ITS OWN KEYS (v2, 13.10.2026: "make a replacement for Luastar with
 // Swiftstar"). This app is the only star in the menu bar and starts at login (LaunchAgent com.mantra.star, Login.swift).
 // star-time.json (how long each runs) keeps the Lua star's format: this app writes its kind-"app" rows, keeping the
@@ -25,7 +28,7 @@ import AppKit
 // v13 (4.11.2026): Launcher (Mantra) is the first row, above Swift Matrix
 // v19 (23.12.2026, Marko: "It should only quit the Start menu, not close every application"): the last row is Quit Star
 // v18 (23.12.2026): the star registers itself to start at login (Login.swift) and asks to update at start
-let VERSION = 20
+let VERSION = 21
 let APP_NAME = "Star (Mantra)"
 let HOME = NSHomeDirectory()
 let CONF = HOME + "/.config"
@@ -33,11 +36,8 @@ let ROWS_FILE = CONF + "/star-rows.json"
 let ORDER_FILE = CONF + "/star-order.json"
 let TIME_FILE = CONF + "/star-time.json"
 let GROUPS_FILE = CONF + "/star-groups.json"
-let MATRIX_APP = "/Applications/Swift Matrix (Mantra).app"
-let LAUNCHER_APP = "/Applications/Launcher (Mantra).app"
 let HS = "/opt/homebrew/bin/hs"
 let HS_BUNDLE = "org.hammerspoon.Hammerspoon"
-let REPO_URL = "https://github.com/markoboskoauroville/STAR_SWIFT"
 
 struct Row: Codable {
     var key: String
@@ -100,6 +100,7 @@ func hsStates() -> [String: Bool]? {
 
 final class Star {
     var rows: [Row] = []
+    var raw: [String: [String: Any]] = [:]      // each row as it stands in the file, with every field (the page shows it)
     var folders: [String] = []
     var luaOn: [String: Bool] = [:]
     var hsUp = false
@@ -109,6 +110,8 @@ final class Star {
             : (Bundle.main.path(forResource: "rows", ofType: "json") ?? ROWS_FILE)
         if let d = FileManager.default.contents(atPath: path), let f = try? JSONDecoder().decode(RowsFile.self, from: d) {
             rows = f.rows; folders = f.folders ?? []
+            let all = ((try? JSONSerialization.jsonObject(with: d)) as? [String: Any])?["rows"] as? [[String: Any]] ?? []
+            raw = Dictionary(all.compactMap { a in (a["key"] as? String).map { ($0, a) } }, uniquingKeysWith: { a, _ in a })
         }
         // HIS ORDER (star-order.json, the Lua star's file): the keys he placed first, the rest after, in the table's order
         if let o = readJSON(ORDER_FILE) as? [String: Any], let keys = o["order"] as? [String] {
@@ -198,14 +201,6 @@ final class Star {
         o.insert(pickID(r), at: 0)
         UserDefaults.standard.set(Array(o.prefix(60)), forKey: Star.PICKED)
     }
-    func byPick(_ rs: [Row]) -> [Row] {
-        let o = UserDefaults.standard.stringArray(forKey: Star.PICKED) ?? []
-        var rank: [String: Int] = [:]
-        for (i, id) in o.enumerated() where rank[id] == nil { rank[id] = i }
-        return rs.enumerated().sorted { a, b in
-            (rank[pickID(a.1)] ?? 1000 + a.0) < (rank[pickID(b.1)] ?? 1000 + b.0)
-        }.map { $0.1 }
-    }
     // the time an app runs, the Lua star's ledger: { key: { days: { "YYYY-MM-DD": s }, starts, last_start, last_stop } }
     var lastLook = Date().timeIntervalSince1970
     var wasOn: [String: Bool] = [:]
@@ -230,72 +225,15 @@ final class Star {
         }
         writeJSON(L, TIME_FILE)
     }
-    var foldersOn: Bool {
-        ((readJSON(GROUPS_FILE) as? [String: Any])?["folders"] as? Bool) ?? true
-    }
-    func setFolders(_ on: Bool) {
-        var g = (readJSON(GROUPS_FILE) as? [String: Any]) ?? [:]
-        g["folders"] = on
-        writeJSON(g, GROUPS_FILE)
-    }
     func group(_ r: Row) -> String {
         if let g = (readJSON(GROUPS_FILE) as? [String: Any])?[r.key] as? String, !g.isEmpty { return g }
         return r.group ?? "Other"
     }
 }
 
-// MARK: A row that does not close the menu
+// MARK: The star in the menu bar
 
-// A macOS menu closes on a click, but not on a click inside an item's own view: so every app row is a
-// view, a Lua row's click starts it, and the tick changes in place while the menu stays open (the Lua star had to
-// reopen the whole menu to get the same).
-final class RowView: NSView {
-    let row: Row
-    let number: Int
-    weak var star: Star?
-    var busy = false
-    private var hover = false
-    init(row: Row, number: Int, star: Star) {
-        self.row = row; self.number = number; self.star = star
-        super.init(frame: NSRect(x: 0, y: 0, width: 470, height: 22))
-        addTrackingArea(NSTrackingArea(rect: .zero, options: [.mouseEnteredAndExited, .activeAlways, .inVisibleRect], owner: self))
-        toolTip = row.about
-    }
-    required init?(coder: NSCoder) { fatalError() }
-    override func mouseEntered(with e: NSEvent) { hover = true; needsDisplay = true }
-    override func mouseExited(with e: NSEvent) { hover = false; needsDisplay = true }
-    override func mouseUp(with e: NSEvent) {
-        guard let star = star, !busy, star.usable(row) else { NSSound.beep(); return }
-        if row.kind == "app" { enclosingMenuItem?.menu?.supermenu?.cancelTracking(); enclosingMenuItem?.menu?.cancelTracking(); star.open(row); return }
-        busy = true; needsDisplay = true
-        star.openLua(row) { [weak self] in self?.busy = false; self?.needsDisplay = true }
-    }
-    override func draw(_ dirty: NSRect) {
-        guard let star = star else { return }
-        let usable = star.usable(row)
-        if hover && usable {
-            NSColor.selectedContentBackgroundColor.setFill()
-            NSBezierPath(roundedRect: bounds.insetBy(dx: 5, dy: 0), xRadius: 4, yRadius: 4).fill()
-        }
-        let ink: NSColor = !usable ? .disabledControlTextColor : (hover ? .white : .labelColor)
-        let font = NSFont.menuFont(ofSize: 0)
-        let at: [NSAttributedString.Key: Any] = [.font: font, .foregroundColor: ink]
-        let tick = busy ? "…" : (star.isOn(row) ? "✓" : "")
-        (tick as NSString).draw(at: NSPoint(x: 12, y: 3), withAttributes: at)
-        let num = number > 0 ? String(format: "%2d", number) : ""
-        (num as NSString).draw(at: NSPoint(x: 30, y: 3), withAttributes: [.font: NSFont.monospacedDigitSystemFont(ofSize: font.pointSize, weight: .regular), .foregroundColor: ink.withAlphaComponent(0.6)])
-        var title = row.name
-        if row.kind == "lua" { title += star.hsUp ? "" : "   (Hammerspoon is off)" }
-        let r = NSRect(x: 56, y: 3, width: bounds.width - 66, height: 17)
-        let p = NSMutableParagraphStyle(); p.lineBreakMode = .byTruncatingTail
-        (title as NSString).draw(with: r, options: [.usesLineFragmentOrigin, .truncatesLastVisibleLine],
-                                 attributes: at.merging([.paragraphStyle: p]) { $1 })
-    }
-}
-
-// MARK: The menu
-
-final class Controller: NSObject, NSMenuDelegate {
+final class Controller: NSObject {
     let star = Star()
     // lazy: `--print-menu` builds the menu without a second star in the menu bar
     lazy var item: NSStatusItem = {
@@ -309,7 +247,13 @@ final class Controller: NSObject, NSMenuDelegate {
         it.autosaveName = MenuBarOrder.STAR_NAME
         return it
     }()
-    let menu = NSMenu()
+    lazy var page = PageServer(star: star)
+    // v21: the right click, and the only thing in it
+    lazy var quitMenu: NSMenu = {
+        let m = NSMenu()
+        m.addItem(withTitle: "Quit Star", action: #selector(quitStar), keyEquivalent: "").target = self
+        return m
+    }()
 
     func setup() {
         star.load()
@@ -317,7 +261,7 @@ final class Controller: NSObject, NSMenuDelegate {
         let lt = Timer(timeInterval: 12, repeats: true) { _ in self.star.refreshLuaInBackground() }
         RunLoop.main.add(lt, forMode: .common)
         item.button?.image = Controller.starImage()
-        item.button?.toolTip = "Star (Mantra) v\(VERSION): every app, a click opens its window; ON / OFF is at the top of the window"
+        item.button?.toolTip = "Star (Mantra) v\(VERSION): every app on one page; a click there opens it"
         HoverCard.attach(to: item) { [weak self] in
             let st = self?.star, rows = st?.rows ?? []
             let apps = rows.filter { $0.kind == "app" }
@@ -327,10 +271,11 @@ final class Controller: NSObject, NSMenuDelegate {
             if !up.isEmpty { lines.append("Up: " + up.prefix(4).map { $0.name }.joined(separator: ", ") + (up.count > 4 ? "…" : "")) }
             return HoverCard.Content(name: "Star (Mantra)", what: "Opens every Mantra app", state: "v\(VERSION)", stateColor: .systemYellow, lines: lines)
         }
-        menu.delegate = self
         watchFiles()
-        menu.autoenablesItems = false
-        item.menu = menu
+        page.start()
+        item.button?.target = self
+        item.button?.action = #selector(pressed)
+        item.button?.sendAction(on: [.leftMouseUp, .rightMouseUp])
         DispatchQueue.main.asyncAfter(deadline: .now() + 3) { self.star.clock() }
         // once a minute: how long each of its apps runs
         let t = Timer(timeInterval: 60, repeats: true) { _ in
@@ -338,23 +283,23 @@ final class Controller: NSObject, NSMenuDelegate {
         }
         RunLoop.main.add(t, forMode: .common)
         // asked from outside, without the mouse (a test, the launcher):
-        //   open / close the menu
+        //   open the page; show the menu bar order window
         let dnc = DistributedNotificationCenter.default()
-        // not performClick: on a status button it opened the menu once and then never again (13.10.2026)
-        dnc.addObserver(forName: .init("community.auroville.star.open"), object: nil, queue: .main) { _ in
-            guard let b = self.item.button else { return }
-            NSLog("star: open asked, button window %@", NSStringFromRect(b.window?.frame ?? .zero))
-            DispatchQueue.main.async {
-                self.menu.popUp(positioning: nil, at: NSPoint(x: 0, y: b.bounds.height + 5), in: b)
-            }
-        }
+        dnc.addObserver(forName: .init("community.auroville.star.open"), object: nil, queue: .main) { _ in self.openPage() }
+        dnc.addObserver(forName: .init("community.auroville.star.menubar"), object: nil, queue: .main) { _ in MenuBarWindow.show() }
         dnc.addObserver(forName: .init("community.auroville.star.tint"), object: nil, queue: .main) { n in
             self.item.button?.image = Controller.starImage(n.object as? String ?? "")
         }
-        dnc.addObserver(forName: .init("community.auroville.star.close"), object: nil, queue: .main) { _ in
-            self.menu.cancelTracking()
-        }
     }
+
+    @objc func pressed() {
+        let e = NSApp.currentEvent
+        if let b = item.button, e?.type == .rightMouseUp || e?.modifierFlags.contains(.control) == true {
+            quitMenu.popUp(positioning: nil, at: NSPoint(x: 0, y: b.bounds.height + 5), in: b)
+        } else { openPage() }
+    }
+    @objc func quitStar() { NSApp.terminate(nil) }
+    func openPage() { PageWindow.open(page.url) }
 
     // the David star: two equilateral triangles, one up one down, soft white at 60 % (star.lua's drawing)
     // THE SIGN (Marko, 13.10.2026): "the logo is David Star or Yogic Star Shiva Shakti Balance Sri Aurobindo Ananda
@@ -383,87 +328,10 @@ final class Controller: NSObject, NSMenuDelegate {
         return img
     }
 
-    func menuNeedsUpdate(_ m: NSMenu) {
-        star.load()
-        star.refresh()
-        m.removeAllItems()
-        // v13 (Marko, 4.11.2026: "When I open Star, there will be a launcher as the first option"): the very first row is
-        // Launcher (Mantra) (STAR_LAUNCHER v4): the search box with his recent apps as icons, the same box as Pause
-        // v15 (Marko, 9.11.2026: "CEO is still not at the top of the star menu"): rows with "pin": "top" come before
-        // everything, above the Launcher, the RUNNING block and the folders (it sat inside the Claude folder before)
-        for r in star.rows where r.pin == "top" { m.addItem(rowItem(r, (star.rows.firstIndex { $0.key == r.key } ?? 0) + 1)) }
-        if star.rows.contains(where: { $0.pin == "top" }) { m.addItem(.separator()) }
-        add(m, "⌕   Launcher  (search any app · Pause)") { self.openPath(LAUNCHER_APP) }
-            .isEnabled = FileManager.default.fileExists(atPath: LAUNCHER_APP)
-        // v4: then Swift Matrix (Marko, 14.10.2026: "one more Swift in the star menu, which will be the first one")
-        add(m, "▦   Swift Matrix  (what runs, what starts with the Mac)") { self.openPath(MATRIX_APP) }
-            .isEnabled = FileManager.default.fileExists(atPath: MATRIX_APP)
-        // v8 (31.10.2026, Marko: "All running application must be in category running under Swift matrix. Swift matrix
-        // must be always at the top and then there is a line running and then everything running is listed there."):
-        // under Swift Matrix a line RUNNING, then every one of the star's rows (folders included) that runs now, one row
-        // each with its own number and the same click as its normal row. Built afresh at every opening.
-        m.addItem(.separator())
-        let all = star.rows.filter { $0.key != "monitor" && $0.key != "matrix" }
-        var numberOf: [String: Int] = [:]
-        for (i, r) in all.enumerated() { numberOf[r.key] = i + 1 }
-        let runningNow = star.byPick(star.rows.filter { $0.key != "matrix" && star.isOn($0) })
-        m.addItem(heading(runningNow.isEmpty ? "RUNNING   none running" : "RUNNING   \(runningNow.count)"))
-        for r in runningNow {
-            let it = rowItem(r, numberOf[r.key] ?? 0)
-            it.representedObject = "running"
-            m.addItem(it)
-        }
-        m.addItem(.separator())
-        if let mon = star.rows.first(where: { $0.key == "monitor" }) {
-            // v3: Star Monitor is a Swift app (13.10.2026), opened like any app row
-            let it = add(m, "✡   Star Monitor") { self.star.picked(mon); self.openPath(mon.app ?? "/Applications/Star Monitor (Mantra).app") }
-            it.isEnabled = star.usable(mon)
-        }
-        m.addItem(.separator())
-
-        let apps = star.rows.filter { $0.key != "monitor" && $0.key != "matrix" && $0.pin != "top" }
-        let numbered = apps.enumerated().map { ($0 + 1, $1) }
-        if star.foldersOn {
-            var order = star.folders
-            for r in apps where !order.contains(star.group(r)) { order.append(star.group(r)) }
-            if let i = order.firstIndex(of: "Other") { order.remove(at: i); order.append("Other") }
-            for g in order {
-                let members = numbered.filter { star.group($0.1) == g }
-                if members.isEmpty { continue }
-                // v6 (22.10.2026, Marko: "there is no need for category. If any category has only one entry ... there
-                // should be direct access. If there is more than one, then we go to sub-menus"): a folder of one is its app
-                if members.count == 1 { m.addItem(rowItem(members[0].1, members[0].0)); continue }
-                let on = members.filter { star.isOn($0.1) }.count
-                let sub = NSMenu(); sub.autoenablesItems = false
-                for (n, r) in members { sub.addItem(rowItem(r, n)) }
-                let it = NSMenuItem(title: on > 0 ? "\(g)   \(on) on" : g, action: nil, keyEquivalent: "")
-                it.submenu = sub
-                m.addItem(it)
-            }
-        } else {
-            for (n, r) in numbered { m.addItem(rowItem(r, n)) }
-        }
-
-        m.addItem(.separator())
-        add(m, star.foldersOn ? "Show the apps as one list" : "Show the apps in folders") { self.star.setFolders(!self.star.foldersOn) }
-        add(m, "Menu bar order…  (your icons in a fixed order)") { MenuBarWindow.show() }
-        let rl = add(m, "RELOAD   (read the rows, the order and the folders again)") { self.reloadStar() }
-        rl.identifier = NSUserInterfaceItemIdentifier("reload")
-        add(m, "Go to the folder (STAR_SWIFT, the rows)") { self.openPath(HOME + "/Developer/STAR_SWIFT") }
-        if !star.hsUp {
-            let it = add(m, "Hammerspoon is off: the Lua apps wait for it") { self.openPath("/Applications/Hammerspoon.app") }
-            it.toolTip = "Starts Hammerspoon, whose star still runs the apps not yet converted to Swift"
-        }
-        let v = add(m, "Star (Mantra)  v\(VERSION)") { NSWorkspace.shared.open(URL(string: REPO_URL)!) }
-        v.attributedTitle = NSAttributedString(string: v.title, attributes: [.foregroundColor: NSColor.tertiaryLabelColor, .font: NSFont.menuFont(ofSize: 11)])
-        m.addItem(.separator())
-        add(m, "Quit Star") { NSApp.terminate(nil) }
-    }
-
-    // v15: RELOAD, and the same by itself when star-rows.json / star-order.json / star-groups.json change
+    // v15: read again by itself when star-rows.json / star-order.json / star-groups.json change
     func reloadStar() {
-        star.load(); star.loadLuaCache(); star.refreshLuaInBackground()
-        item.toolTip = "Star (Mantra) v\(VERSION): every app, a click opens its window; ON / OFF is at the top of the window"
+        star.load(); star.loadLuaCache(); star.refreshLuaInBackground(); page.forgetIcons()
+        item.toolTip = "Star (Mantra) v\(VERSION): every app on one page; a click there opens it"
     }
     private var confWatch: DispatchSourceFileSystemObject?
     private var reloadPending = false
@@ -481,54 +349,6 @@ final class Controller: NSObject, NSMenuDelegate {
         confWatch = src
     }
 
-    // a heading: grey, small capitals, not clickable
-    func heading(_ t: String) -> NSMenuItem {
-        let it = NSMenuItem(title: t, action: nil, keyEquivalent: "")
-        it.isEnabled = false
-        it.attributedTitle = NSAttributedString(string: t, attributes: [.foregroundColor: NSColor.secondaryLabelColor,
-            .font: NSFont.systemFont(ofSize: 11, weight: .semibold), .kern: 0.8])
-        return it
-    }
-
-    // `Star --print-menu`: the menu's titles in order, as menuNeedsUpdate builds them, without opening it on his screen.
-    // "[R]" marks a row under RUNNING, "✓" a row whose app runs, "  >" an item inside a folder.
-    func printMenu() {
-        let m = NSMenu(); m.autoenablesItems = false
-        star.load(); star.loadLuaCache()
-        menuNeedsUpdate(m)
-        func walk(_ m: NSMenu, _ depth: Int) {
-            for it in m.items {
-                let ind = String(repeating: "  > ", count: depth)
-                if it.isSeparatorItem { print(ind + "----"); continue }
-                var line = it.title
-                if let v = it.view as? RowView {
-                    line = (star.isOn(v.row) ? "✓ " : "  ") + (v.number > 0 ? String(format: "%2d ", v.number) : "   ") + v.row.name
-                }
-                if (it.representedObject as? String) == "running" { line = "[R] " + line }
-                print(ind + line)
-                if let sub = it.submenu { walk(sub, depth + 1) }
-            }
-        }
-        walk(m, 0)
-    }
-
-    func rowItem(_ r: Row, _ n: Int) -> NSMenuItem {
-        let it = NSMenuItem(title: r.name, action: nil, keyEquivalent: "")
-        it.view = RowView(row: r, number: n, star: star)
-        return it
-    }
-
-    private var actions: [NSMenuItem: () -> Void] = [:]
-    @discardableResult
-    func add(_ m: NSMenu, _ title: String, _ fn: @escaping () -> Void) -> NSMenuItem {
-        let it = NSMenuItem(title: title, action: #selector(fire(_:)), keyEquivalent: "")
-        it.target = self
-        actions[it] = fn
-        m.addItem(it)
-        return it
-    }
-    @objc func fire(_ it: NSMenuItem) { actions[it]?() }
-    func openPath(_ p: String) { NSWorkspace.shared.open(URL(fileURLWithPath: p)) }
 }
 
 let app = NSApplication.shared
@@ -554,7 +374,6 @@ if let i = CommandLine.arguments.firstIndex(of: "--menubar-shot"), i + 1 < Comma
     }
     exit(0)
 }
-if CommandLine.arguments.contains("--print-menu") { controller.printMenu(); exit(0) }
 controller.setup()
 Login.applyAtStart()
 Updater.checkAtStart()

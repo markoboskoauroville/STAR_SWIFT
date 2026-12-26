@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Star</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e9853b' stroke-width='1.6'%3E%3Cpath d='M12 2l8.7 15H3.3zM12 22L3.3 7h17.4z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/ui/mantra.css"><link rel="stylesheet" href="/ui/panels.css">
+<style>
+/* the kit's tokens only; the bar grows when the window is narrow */
+.mp-bar{height:auto;min-height:60px;flex-wrap:wrap;padding:10px 20px;gap:10px 18px}
+#version{background:none;border:0;padding:0;font:600 12px var(--mono)}
+#search{flex:1;min-width:180px;max-width:460px}
+#running{margin-left:auto}
+#toggles{padding:0 20px 12px}
+#cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:0 20px 20px;align-items:start}
+@media(max-width:980px){#cols{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){#cols{grid-template-columns:minmax(0,1fr)}}
+.pn-bd{padding:6px}
+.app{display:flex;align-items:center;gap:12px;width:100%;padding:7px 8px;border:0;border-radius:var(--r-in);background:none;color:var(--ink);font:14px/1.3 var(--sans);text-align:left;cursor:pointer}
+.app:hover,.app:focus-visible{background:var(--hi);outline:0}
+.app img,.app .none{width:36px;height:36px;flex:none}
+.app .none{border:1px solid var(--ln);border-radius:var(--r-in)}
+.app .t{flex:1;min-width:0}
+.app b,.app small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.app b{font-weight:500}.app small{color:var(--mu);font-size:12px}
+.app .mark{width:9px;height:9px;border-radius:50%;background:#fff;flex:none}
+.app.on .mark{background:var(--on)}
+.app[aria-disabled=true]{opacity:.45;cursor:default}.app[aria-disabled=true] .mark{visibility:hidden}
+</style></head>
+<body class="mp">
+<header class="mp-bar"><span class="mp-brand">Star</span><button type="button" class="mp-link" id="version" title="Look for a newer version"></button>
+<input class="mp-input" id="search" type="search" placeholder="Search the apps" aria-label="Search the apps" autocomplete="off" spellcheck="false" autofocus>
+<span class="mp-label" id="running"></span><span id="menu"></span></header>
+<div id="toggles"></div>
+<main id="cols"><div data-panel-col="1"></div><div data-panel-col="2"></div><div data-panel-col="3"></div></main>
+<script src="/ui/panels.js"></script>
+<script>
+const $ = id => document.getElementById(id), el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+const get = () => fetch("/api/apps", { cache: "no-store" }).then(r => r.json());
+const post = (u, b) => fetch(u, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(b || {}) });
+// what the page is built from; when it changes (a new row, a new star) the page builds itself again
+const shape = d => JSON.stringify([d.version, d.folders, d.apps.map(a => ({ ...a, on: 0 }))]);
+let built = "", P = null;
+
+function row(a) {
+  // "Task Viewer (Mantra) (what is running ...)": the name, then what it is
+  const b = el("button", "app"), t = el("span", "t"), name = a.name.split(" (")[0];
+  b.type = "button"; b.dataset.key = a.key; b.title = a.name + (a.about ? "\n" + a.about : "");
+  b.dataset.find = a.key + " " + a.folder;
+  if (a.usable) { const i = el("img"); i.src = "/icon/" + encodeURIComponent(a.key) + "?v=" + built.length; i.alt = ""; b.append(i); } else b.append(el("span", "none"));
+  t.append(el("b", "", name), el("small", "", a.usable ? a.about || "" : "not installed"));
+  b.append(t, el("span", "mark"));
+  b.setAttribute("aria-disabled", String(!a.usable));
+  if (a.usable) b.onclick = () => post("/api/open", { key: a.key }).then(() => setTimeout(look, 700));
+  return b;
+}
+function build(d) {
+  built = shape(d);
+  const by = new Map(d.folders.map(f => [f, []]));
+  for (const a of d.apps) { if (!by.has(a.folder)) by.set(a.folder, []); a.pin === "top" ? by.get(a.folder).unshift(a) : by.get(a.folder).push(a); }
+  // each folder goes to the shortest column; from then on he moves them
+  const cols = [...document.querySelectorAll("[data-panel-col]")], tall = cols.map(() => 0);
+  for (const [f, list] of by) {
+    if (!list.length) continue;
+    const s = el("section"); s.dataset.panel = f; s.dataset.title = f; s.append(...list.map(row));
+    const i = tall.indexOf(Math.min(...tall)); cols[i].append(s); tall[i] += list.length + 1;
+  }
+  $("version").textContent = "v" + d.version;
+  marks(d);
+  window.P = P = Panels.init({ page: "star", layoutUrl: "/api/layout", toggles: $("toggles"), menu: $("menu"), search: $("search"), items: "[data-key]" });
+}
+function marks(d) {
+  const on = new Map(d.apps.map(a => [a.key, a.on]));
+  for (const b of document.querySelectorAll("[data-key]")) { const o = !!on.get(b.dataset.key); b.classList.toggle("on", o); b.setAttribute("aria-label", b.querySelector("b").textContent + (o ? ", running" : "")); }
+  $("running").textContent = d.apps.filter(a => a.on).length + " of " + d.apps.length + " running";
+}
+async function look() {
+  let d; try { d = await get(); } catch (e) { return; }
+  if (!P) return build(d);
+  if (shape(d) !== built && !P.busy() && !$("search").value) return location.reload();
+  marks(d);
+}
+$("version").onclick = () => post("/api/update");
+look(); setInterval(() => { if (!document.hidden) look(); }, 2000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) look(); });
+</script></body></html>
