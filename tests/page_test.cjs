@@ -19,6 +19,8 @@ let bad = 0;
 const want = (k, got, exp) => { const ok = JSON.stringify(got) === JSON.stringify(exp); console.log((ok ? 'ok    ' : 'FAIL  ') + k + (ok ? '' : '  got ' + JSON.stringify(got) + ' want ' + JSON.stringify(exp))); if (!ok) bad++; };
 
 (async () => {
+  // before its star shows in the menu bar beside his: on 26.12.2026 a second star stood there for minutes and was quit by hand
+  if (!process.argv.includes('--now')) { if (idle() < 60) console.log('waiting until the Mac is left alone for a minute'); if (!await until(() => idle() >= 60, 600000)) { console.log('RED: the Mac was in use for ten minutes, nothing tested'); process.exitCode = 1; return; } }
   const file = JSON.parse(fs.readFileSync(path.join(ROOT, 'rows.json'))), rows = file.rows;
   const home = fs.mkdtempSync(path.join(os.tmpdir(), 'star-page-')), conf = path.join(home, '.config');
   fs.mkdirSync(conf); fs.copyFileSync(path.join(ROOT, 'rows.json'), path.join(conf, 'star-rows.json'));
@@ -70,7 +72,6 @@ const want = (k, got, exp) => { const ok = JSON.stringify(got) === JSON.stringif
     // the click: opens it, the mark turns green
     const r = SMALL.map(k => rows.find(x => x.key === k)).find(x => x && fs.existsSync(x.app) && !pids(x.app).length);
     if (!r) { want('a small app of ours that is not running', null, SMALL); return; }
-    if (!process.argv.includes('--now')) { if (idle() < 60) console.log('      waiting until the Mac is left alone for a minute'); if (!await until(() => idle() >= 60, 600000)) { want('the Mac was left alone', false, true); return; } }
     const mark = () => p.evaluate(k => { const e = document.querySelector(`[data-key="${k}"]`); return [e.classList.contains('on'), getComputedStyle(e.querySelector('.mark')).backgroundColor]; }, r.key);
     want(r.name.slice(0, 20) + ': off, white', await mark(), [false, 'rgb(255, 255, 255)']);
     const before = apps();
