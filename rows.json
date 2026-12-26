@@ -162,8 +162,7 @@
    "name": "DaVinci Resolve Assistant",
    "group": "DaVinci Resolve",
    "kind": "app",
-   "about": "Everything for Resolve in one app: pages on ⌥`, HD/UHD, the import button, one-button actions; opens and quits with DaVinci Resolve",
-   "with": "com.blackmagic-design.DaVinciResolve",
+   "about": "Everything for Resolve in one app: pages on ⌥`, HD/UHD, the import button, one-button actions",
    "app": "/Applications/DaVinci Resolve Assistant (Mantra).app",
    "bundle": "community.auroville.davinciresolveactions"
   },
@@ -734,8 +733,5 @@
    "about": "Python API host for the Mac's VST3/AU plugins (Gullfoss, FabFilter, RX 11, Master Plan) via pedalboard: open, set parameters, process files offline; the window shows every action live, the chain, the job and its meters; API 127.0.0.1:8968, command aphost",
    "bundle": "community.auroville.audiopluginhost"
   }
- ],
- "exclusive": [
-  "E16"
  ]
 }

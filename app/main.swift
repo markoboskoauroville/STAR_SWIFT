@@ -3,16 +3,19 @@
 // Marko, 13.10.2026: "We are quitting the Lua, no more Lua, only Swift ... We don't use Lua, we just use
 // this start menu as a launcher. This launcher can also be a Swift application."
 //
-// It owns no engine. Each row is an app: kind "app" is a Swift .app the star opens and quits itself; kind
-// "lua" is an app still living in Hammerspoon, toggled through `hs` (STAR.toggleKey) until it is
-// converted. The rows are ~/.config/star-rows.json (rows.json in the repo), so converting an app changes
-// one row and no code.
+// It owns no engine. Each row is an app: kind "app" is a Swift .app the star opens; kind "lua" is an app still living in
+// Hammerspoon, started through `hs` until it is converted. The rows are ~/.config/star-rows.json (rows.json in the
+// repo), so converting an app changes one row and no code.
+//
+// v20 (26.12.2026, Marko: "remove all its functionality which after starts or after close anything. It is just a display
+// of app I am starting."): the star opens an app only when he clicks its row, and closes nothing. Gone: the remembered
+// apps at login, Swift Matrix's ALWAYS / NEVER, the companions of a host application, the exclusive groups, All off, the
+// toggle from outside, and the quit-and-reopen of REORDER (MenuBar.swift). Test: tools/check_no_auto.py.
 //
 // THE FILES ARE SHARED, EACH STAR WRITES ITS OWN KEYS (v2, 13.10.2026: "make a replacement for Luastar with
 // Swiftstar"). This app is the only star in the menu bar and starts at login (LaunchAgent com.mantra.star, Login.swift).
-// star-running.json (what comes back) and star-time.json (how long each runs) keep the Lua star's formats: this app
-// writes and restores its kind-"app" rows, keeping the other keys as they are; Hammerspoon, headless now, hosts the
-// kind-"lua" rows that are not converted yet and merges only their keys (MANTRA_STAR star.lua).
+// star-time.json (how long each runs) keeps the Lua star's format: this app writes its kind-"app" rows, keeping the
+// other keys as they are.
 
 import AppKit
 
@@ -22,17 +25,14 @@ import AppKit
 // v13 (4.11.2026): Launcher (Mantra) is the first row, above Swift Matrix
 // v19 (23.12.2026, Marko: "It should only quit the Start menu, not close every application"): the last row is Quit Star
 // v18 (23.12.2026): the star registers itself to start at login (Login.swift) and asks to update at start
-let VERSION = 19
+let VERSION = 20
 let APP_NAME = "Star (Mantra)"
 let HOME = NSHomeDirectory()
 let CONF = HOME + "/.config"
 let ROWS_FILE = CONF + "/star-rows.json"
 let ORDER_FILE = CONF + "/star-order.json"
-let RUNNING_FILE = CONF + "/star-running.json"
 let TIME_FILE = CONF + "/star-time.json"
 let GROUPS_FILE = CONF + "/star-groups.json"
-// v4 (14.10.2026): what Swift Matrix (Mantra) decides for the next login: ALWAYS starts whatever was open, NEVER stays away
-let AUTOSTART_FILE = CONF + "/star-autostart.json"
 let MATRIX_APP = "/Applications/Swift Matrix (Mantra).app"
 let LAUNCHER_APP = "/Applications/Launcher (Mantra).app"
 let HS = "/opt/homebrew/bin/hs"
@@ -47,16 +47,11 @@ struct Row: Codable {
     var app: String?          // the .app's path, for kind "app"
     var url: String?
     var about: String?
-    // v14 (Marko, 4.11.2026: "Make sure this app starts with DaVinci Resolve and also closes with DaVinci Resolve"):
-    // the bundle id of the application this one lives with: it opens (silently) when that one opens, quits when it quits
-    var with: String?
     // v15 (9.11.2026): "pin": "top" puts the row above everything, whatever pickedOrder or the folders say
     var pin: String?
     var path: String? { app.map { NSString(string: $0).expandingTildeInPath } }
 }
-// v12 (Marko, 31.10.2026: "make an E16 category ... Inside it will be all the apps that use E16, and only one can be
-// selected at a time"): `exclusive` names groups whose apps never run together; opening one quits the others first
-struct RowsFile: Codable { var folders: [String]?; var rows: [Row]; var exclusive: [String]? }
+struct RowsFile: Codable { var folders: [String]?; var rows: [Row] }
 
 func readJSON(_ path: String) -> Any? {
     guard let d = FileManager.default.contents(atPath: path) else { return nil }
@@ -105,7 +100,6 @@ func hsStates() -> [String: Bool]? {
 
 final class Star {
     var rows: [Row] = []
-    var exclusiveGroups = Set<String>()        // v12: groups whose apps never run together (the E16)
     var folders: [String] = []
     var luaOn: [String: Bool] = [:]
     var hsUp = false
@@ -114,7 +108,7 @@ final class Star {
         let path = FileManager.default.fileExists(atPath: ROWS_FILE) ? ROWS_FILE
             : (Bundle.main.path(forResource: "rows", ofType: "json") ?? ROWS_FILE)
         if let d = FileManager.default.contents(atPath: path), let f = try? JSONDecoder().decode(RowsFile.self, from: d) {
-            rows = f.rows; folders = f.folders ?? []; exclusiveGroups = Set(f.exclusive ?? [])
+            rows = f.rows; folders = f.folders ?? []
         }
         // HIS ORDER (star-order.json, the Lua star's file): the keys he placed first, the rest after, in the table's order
         if let o = readJSON(ORDER_FILE) as? [String: Any], let keys = o["order"] as? [String] {
@@ -168,22 +162,11 @@ final class Star {
 
     func start(_ r: Row) {
         guard let p = r.path else { return }
-        // v12: an exclusive group (the E16): every other app of the group that runs is quit first
-        if let g = r.group, exclusiveGroups.contains(g) {
-            for o in rows where o.group == g && o.key != r.key && o.kind == "app" && isOn(o) { stop(o) }
-        }
         let c = NSWorkspace.OpenConfiguration(); c.activates = true
         NSWorkspace.shared.openApplication(at: URL(fileURLWithPath: p), configuration: c) { _, err in
             if let err = err { NSLog("star: %@ did not open: %@", r.key, err.localizedDescription) }
         }
     }
-    func stop(_ r: Row) {
-        pending.remove(r.key)                     // a real close: it is not wanted back
-        let apps = running(r)
-        apps.forEach { $0.terminate() }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 4) { apps.filter { !$0.isTerminated }.forEach { $0.forceTerminate() } }
-    }
-
     // v5 (19.10.2026). Marko: "When I select any of the apps, the user interface opens up. In the top of every user
     // interface, there will now be an on/off switch ... When I just switch the check mark, and that's how I activate
     // it. This is gone." A click on a Swift row opens the app, or, running, brings its window (the reopen); it never
@@ -191,21 +174,16 @@ final class Star {
     func open(_ r: Row) {
         picked(r)
         start(r)
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { self.recorded() }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { self.clock() }
     }
 
-    // a click: open or close, then the right owner writes it down (v5: only the Lua rows and `ask toggle` still toggle)
-    func toggle(_ r: Row, done: @escaping () -> Void) {
-        if r.kind == "app" {
-            isOn(r) ? stop(r) : start(r)
-            DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { self.recorded(); done() }
-        } else {
-            picked(r)
-            DispatchQueue.global().async {
-                _ = hs("return STAR.toggleKey('\(r.key)')", timeout: 20)
-                let s = hsStates()
-                DispatchQueue.main.async { if let s = s { self.luaOn = s }; done() }
-            }
+    // a click on a Lua row: Hammerspoon starts it (v20: a click never stops anything)
+    func openLua(_ r: Row, done: @escaping () -> Void) {
+        picked(r)
+        DispatchQueue.global().async {
+            hs("STAR.command('\(r.key)','start')", timeout: 20)
+            let s = hsStates()
+            DispatchQueue.main.async { if let s = s { self.luaOn = s }; done() }
         }
     }
     // v8 (31.10.2026, Marko: "the same logic like in my stream deck ... select any of the applications to see ... their
@@ -227,47 +205,6 @@ final class Star {
         return rs.enumerated().sorted { a, b in
             (rank[pickID(a.1)] ?? 1000 + a.0) < (rank[pickID(b.1)] ?? 1000 + b.0)
         }.map { $0.1 }
-    }
-    func recorded() {
-        // v2 (13.10.2026, the Swift star is the only star): its own apps are always its to write; the Lua star merges
-        // its Lua keys into the same file and leaves these alone
-        remember(); clock()
-        if hsAlive() { DispatchQueue.global().async { hs("STAR.remember()") } }
-    }
-
-    // MARK: the files, when Hammerspoon is gone
-
-    // what is open stays open: the keys that are on; a Lua app's wish is kept while Hammerspoon cannot run it
-    //
-    // v4 (14.10.2026, Marko: "the housekeeping when the computer starts is not working"): three ways this lost an app,
-    // each closed here.
-    //  1. A key this star did not know (a row added to star-rows.json while it ran: Ableton Live Actions on 13.10) was
-    //     dropped. Now the rows are read fresh, and a key that is not a row is kept as it is.
-    //  2. An app restored at login but not up yet (or that failed to open) was written off at the first minute. Now it
-    //     stays wanted (pending) until it is seen running or he closes it (the Lua star's "stuck").
-    //  3. At log out, restart or shut down macOS quits the apps before this star; the minute's tick then wrote them all
-    //     off. Now nothing is written once the Mac says it is powering off.
-    var pending = Set<String>()
-    var poweringOff = false
-    func remember() {
-        if poweringOff { return }
-        load()
-        let before = (readJSON(RUNNING_FILE) as? [String]) ?? []
-        let known = Set(rows.map { $0.key })
-        var on: [String] = []
-        for r in rows {
-            if r.kind == "app" {
-                if isOn(r) { pending.remove(r.key); on.append(r.key) } else if pending.contains(r.key) { on.append(r.key) }
-            } else if before.contains(r.key) { on.append(r.key) }
-        }
-        for k in before where !known.contains(k) && !on.contains(k) { on.append(k) }
-        writeJSON(on, RUNNING_FILE)
-    }
-    // Swift Matrix's word on the next login: (what was open + ALWAYS) - NEVER
-    func wanted() -> Set<String> {
-        let a = (readJSON(AUTOSTART_FILE) as? [String: Any]) ?? [:]
-        let always = Set((a["always"] as? [String]) ?? []), never = Set((a["never"] as? [String]) ?? [])
-        return Set((readJSON(RUNNING_FILE) as? [String]) ?? []).union(always).subtracting(never)
     }
     // the time an app runs, the Lua star's ledger: { key: { days: { "YYYY-MM-DD": s }, starts, last_start, last_stop } }
     var lastLook = Date().timeIntervalSince1970
@@ -293,80 +230,6 @@ final class Star {
         }
         writeJSON(L, TIME_FILE)
     }
-    // at launch, with Hammerspoon gone: the remembered Swift apps come back, half a second apart
-    // v4: SILENT. Marko, 14.10.2026: "random apps are opening every time I'm starting my computer and I need to manually
-    // click on each window and close it ... It should listen and behave and be silent." An app brought back here opens
-    // hidden and does not take the front: its engine runs, its window waits until he opens it from the star or the Dock.
-    func restore() {
-        load()
-        let want = wanted()
-        let queue = rows.filter { $0.kind == "app" && want.contains($0.key) && !isOn($0) && usable($0) && companionHostUp($0) }
-        pending = Set(queue.map { $0.key })
-        for (i, r) in queue.enumerated() {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5 * Double(i)) { self.startSilently(r) }
-        }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5 * Double(queue.count) + 2) { self.clock() }
-        // the Lua rows Swift Matrix switched ALWAYS or NEVER, once Hammerspoon's own restore has run
-        let a = (readJSON(AUTOSTART_FILE) as? [String: Any]) ?? [:]
-        let always = Set((a["always"] as? [String]) ?? []), never = Set((a["never"] as? [String]) ?? [])
-        let lua = rows.filter { $0.kind == "lua" && (always.contains($0.key) || never.contains($0.key)) }
-        if !lua.isEmpty {
-            DispatchQueue.global().asyncAfter(deadline: .now() + 20) {
-                guard let s = hsStates() else { return }
-                for r in lua {
-                    let on = s[r.key] ?? false
-                    if never.contains(r.key) && on { hs("STAR.command('\(r.key)','stop')", timeout: 20) }
-                    else if always.contains(r.key) && !on { hs("STAR.command('\(r.key)','start')", timeout: 20) }
-                }
-            }
-        }
-    }
-    // v14 COMPANIONS: a row with `with` follows its host application, opening and quitting with it
-    func companionHostUp(_ r: Row) -> Bool {
-        guard let b = r.with else { return true }
-        return !NSRunningApplication.runningApplications(withBundleIdentifier: b).isEmpty
-    }
-    func watchCompanions() {
-        let nc = NSWorkspace.shared.notificationCenter
-        let bundle = { (n: Notification) in (n.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication)?.bundleIdentifier }
-        nc.addObserver(forName: NSWorkspace.didLaunchApplicationNotification, object: nil, queue: .main) { [weak self] n in
-            guard let self = self, let b = bundle(n) else { return }
-            for r in self.rows where r.with == b && r.kind == "app" && !self.isOn(r) && self.usable(r) { self.startSilently(r) }
-            DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { self.recorded() }
-        }
-        nc.addObserver(forName: NSWorkspace.didTerminateApplicationNotification, object: nil, queue: .main) { [weak self] n in
-            guard let self = self, let b = bundle(n) else { return }
-            for r in self.rows where r.with == b && r.kind == "app" && self.isOn(r) { self.stop(r) }
-        }
-        // at the star's own start: a host already running gets its companions; a companion without its host goes
-        for r in rows where r.with != nil && r.kind == "app" {
-            if companionHostUp(r) { if !isOn(r) && usable(r) { startSilently(r) } } else if isOn(r) { stop(r) }
-        }
-    }
-    func startSilently(_ r: Row) {
-        guard let p = r.path else { return }
-        let c = NSWorkspace.OpenConfiguration()
-        c.activates = false; c.hides = true; c.addsToRecentItems = false
-        c.arguments = ["--login"]
-        NSWorkspace.shared.openApplication(at: URL(fileURLWithPath: p), configuration: c) { _, err in
-            if let err = err { NSLog("star: %@ did not come back: %@", r.key, err.localizedDescription) }
-        }
-    }
-    func allOff(done: @escaping () -> Void) {
-        let on = rows.filter { isOn($0) }
-        DispatchQueue.global().async {
-            for r in on {
-                if r.kind == "app" { DispatchQueue.main.sync { self.stop(r) } }
-                else { hs("STAR.command('\(r.key)','stop')", timeout: 20) }
-            }
-            Thread.sleep(forTimeInterval: 1.5)
-            if hsAlive() { hs("STAR.remember()") }
-            DispatchQueue.main.async {
-                self.remember(); self.clock()
-                self.refresh(); self.refreshLuaInBackground(); done()
-            }
-        }
-    }
     var foldersOn: Bool {
         ((readJSON(GROUPS_FILE) as? [String: Any])?["folders"] as? Bool) ?? true
     }
@@ -384,7 +247,7 @@ final class Star {
 // MARK: A row that does not close the menu
 
 // A macOS menu closes on a click, but not on a click inside an item's own view: so every app row is a
-// view, the click toggles, and the tick changes in place while the menu stays open (the Lua star had to
+// view, a Lua row's click starts it, and the tick changes in place while the menu stays open (the Lua star had to
 // reopen the whole menu to get the same).
 final class RowView: NSView {
     let row: Row
@@ -405,7 +268,7 @@ final class RowView: NSView {
         guard let star = star, !busy, star.usable(row) else { NSSound.beep(); return }
         if row.kind == "app" { enclosingMenuItem?.menu?.supermenu?.cancelTracking(); enclosingMenuItem?.menu?.cancelTracking(); star.open(row); return }
         busy = true; needsDisplay = true
-        star.toggle(row) { [weak self] in self?.busy = false; self?.needsDisplay = true }
+        star.openLua(row) { [weak self] in self?.busy = false; self?.needsDisplay = true }
     }
     override func draw(_ dirty: NSRect) {
         guard let star = star else { return }
@@ -462,24 +325,20 @@ final class Controller: NSObject, NSMenuDelegate {
             var lines = ["Apps listed: \(apps.count)", "Running now: \(up.count)"]
             lines.append("Hammerspoon (Lua rows): " + (st?.hsUp == true ? "up" : "down"))
             if !up.isEmpty { lines.append("Up: " + up.prefix(4).map { $0.name }.joined(separator: ", ") + (up.count > 4 ? "…" : "")) }
-            return HoverCard.Content(name: "Star (Mantra)", what: "Opens and closes every Mantra app", state: "v\(VERSION)", stateColor: .systemYellow, lines: lines)
+            return HoverCard.Content(name: "Star (Mantra)", what: "Opens every Mantra app", state: "v\(VERSION)", stateColor: .systemYellow, lines: lines)
         }
         menu.delegate = self
         watchFiles()
         menu.autoenablesItems = false
         item.menu = menu
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1) { self.star.restore(); self.star.watchCompanions() }
-        // v4: from the moment the Mac logs out, restarts or shuts down, nothing is written (macOS quits the apps first)
-        NSWorkspace.shared.notificationCenter.addObserver(forName: NSWorkspace.willPowerOffNotification, object: nil, queue: .main) { _ in
-            self.star.poweringOff = true
-        }
-        // once a minute, as the Lua star did: its own apps (v2: always; the Lua star counts only its Lua ones)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 3) { self.star.clock() }
+        // once a minute: how long each of its apps runs
         let t = Timer(timeInterval: 60, repeats: true) { _ in
-            self.star.remember(); self.star.clock()
+            self.star.load(); self.star.clock()
         }
         RunLoop.main.add(t, forMode: .common)
         // asked from outside, without the mouse (a test, the launcher):
-        //   open / close the menu, toggle one row by its key, through the same code as a click
+        //   open / close the menu
         let dnc = DistributedNotificationCenter.default()
         // not performClick: on a status button it opened the menu once and then never again (13.10.2026)
         dnc.addObserver(forName: .init("community.auroville.star.open"), object: nil, queue: .main) { _ in
@@ -494,11 +353,6 @@ final class Controller: NSObject, NSMenuDelegate {
         }
         dnc.addObserver(forName: .init("community.auroville.star.close"), object: nil, queue: .main) { _ in
             self.menu.cancelTracking()
-        }
-        dnc.addObserver(forName: .init("community.auroville.star.toggle"), object: nil, queue: .main) { n in
-            self.star.load(); self.star.refresh()
-            guard let key = n.object as? String, let r = self.star.rows.first(where: { $0.key == key }) else { return }
-            self.star.toggle(r) { NSLog("star: toggled %@, on=%d", key, self.star.isOn(r) ? 1 : 0) }
         }
     }
 
@@ -591,8 +445,6 @@ final class Controller: NSObject, NSMenuDelegate {
         }
 
         m.addItem(.separator())
-        let anyOn = star.rows.contains { star.isOn($0) }
-        add(m, "All off") { self.star.allOff {} }.isEnabled = anyOn
         add(m, star.foldersOn ? "Show the apps as one list" : "Show the apps in folders") { self.star.setFolders(!self.star.foldersOn) }
         add(m, "Menu bar order…  (your icons in a fixed order)") { MenuBarWindow.show() }
         let rl = add(m, "RELOAD   (read the rows, the order and the folders again)") { self.reloadStar() }

@@ -1,5 +1,11 @@
 # TAKEOVER: Star (Mantra)
 
+**v20 (26.12.2026): the star starts nothing and closes nothing by itself.** Marko: *"remove all its functionality which
+after starts or after close anything. It is just a display of app I am starting."* A click on a row opens the app or brings
+its window; nothing else opens or quits an app. Gone: the restore at login, ALWAYS / NEVER, `with` companions, `exclusive`
+groups, All off, `ask toggle`, REORDER's quit and reopen (it only writes the places). star-running.json is no longer read
+or written here. Test: `/usr/bin/python3 tools/check_no_auto.py`. Where older text below says otherwise, this counts.
+
 **State, 23.12.2026: v19.** The last menu row is **Quit Star**: it quits the star alone (Marko: "It should only quit the
 Start menu, not close every application"). Check: `python3 tools/check_quit.py`. It comes back with
 `launchctl kickstart gui/$(id -u)/com.mantra.star`.
@@ -136,7 +142,7 @@ this: David Star through triangles ... I click, and it opens up from the bottom 
 ## Asked from outside, without the mouse
 
     swiftc -O -o build/ask tools/ask.swift
-    build/ask open | close | toggle <key>
+    build/ask open | close
 
 Distributed notifications `community.auroville.star.open|close|toggle` (object: the key). A toggle goes through
 the same code as a click. The menu opens on the display whose menu bar holds the star (here: the MacBook's own).

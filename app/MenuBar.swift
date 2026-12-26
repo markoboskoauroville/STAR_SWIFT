@@ -12,8 +12,8 @@
 // creates the icon, so a new value takes effect when the app starts again.
 //
 // The star writes its own value at every launch (STAR_VALUE, the lowest), so it is always right after Control Centre.
-// The others follow the order he drags in the MENU BAR ORDER window; they are moved only by his REORDER click: the app is
-// quit, its value written, and it is opened again (never SoundSource, Little Snitch or Hammerspoon, which only get the
+// The others follow the order he drags in the MENU BAR ORDER window; his REORDER click writes their values, and each app
+// takes its place at its own next start (v20: the star quits and reopens no app; every icon only gets the
 // value for their next start). An icon he never placed stays where macOS puts new ones: the left end.
 
 import AppKit
@@ -29,19 +29,12 @@ struct BarItem {
     var id: String { (bundleID ?? owner) + "#" + (name ?? "?") }
     var apple: Bool { (bundleID ?? "").hasPrefix("com.apple.") }
     var star: Bool { bundleID == "community.auroville.star" }
-    // relaunching these would cut his sound, his firewall or the Lua rows mid-work: they get the value, and it counts
-    // from their next start
-    var protected: Bool {
-        ["com.rogueamoeba.soundsource", "at.obdev.littlesnitch.agent", "org.hammerspoon.Hammerspoon"].contains(bundleID ?? "")
-            || (bundleID ?? "").hasPrefix("at.obdev.littlesnitch")
-    }
     var orderable: Bool { !apple && !star && bundleID != nil && name != nil }
     var why: String {
         if star { return "the star: first after Control Centre" }
         if apple { return "macOS places it" }
         if bundleID == nil { return "cannot: no app to write to" }
         if name == nil { return "cannot: its icon has no known name" }
-        if protected { return "can order · counts from its next start" }
         return nameFrom == "assumed" ? "can order · name taken as Item-0" : "can order"
     }
 }
@@ -131,34 +124,15 @@ enum MenuBarOrder {
         return v
     }
 
-    // REORDER (his click only): every orderable icon gets its value; the ones out of place are quit, written and
-    // opened again, one after the other; the protected ones are written only
+    // REORDER (his click only): every orderable icon gets its value; it counts from that app's next start
     static func apply(_ order: [BarItem], log: @escaping (String) -> Void) {
         let vals = values(order)
-        let now = current().filter { !$0.apple && !$0.star }.map { $0.id }
-        let want = order.map { $0.id }.filter { now.contains($0) }
         DispatchQueue.global().async {
             for (i, it) in order.enumerated() where it.orderable {
                 guard let bid = it.bundleID, let name = it.name, let v = vals[it.id] else { continue }
-                let inPlace = now.firstIndex(of: it.id) == want.firstIndex(of: it.id) && positionKeys(bid)[name] == v
-                if inPlace { log("\(i + 1). \(it.owner): in place"); continue }
-                let relaunch = !it.protected && now.firstIndex(of: it.id) != want.firstIndex(of: it.id)
-                var url: URL?
-                if relaunch, let app = NSRunningApplication(processIdentifier: it.pid) {
-                    url = app.bundleURL
-                    app.terminate()
-                    for _ in 0..<40 where !app.isTerminated { Thread.sleep(forTimeInterval: 0.25) }
-                    if !app.isTerminated { log("\(i + 1). \(it.owner): did not quit, left as it is"); continue }
-                }
+                if positionKeys(bid)[name] == v { log("\(i + 1). \(it.owner): in place"); continue }
                 write(prefsDomain(bid), PREFIX + name, v)
-                if let url = url {
-                    let c = NSWorkspace.OpenConfiguration(); c.activates = false; c.addsToRecentItems = false
-                    NSWorkspace.shared.openApplication(at: url, configuration: c) { _, _ in }
-                    Thread.sleep(forTimeInterval: 1.5)
-                    log("\(i + 1). \(it.owner): moved (quit, placed, opened again)")
-                } else {
-                    log("\(i + 1). \(it.owner): placed" + (it.protected ? ", counts from its next start" : ""))
-                }
+                log("\(i + 1). \(it.owner): placed, counts from its next start")
             }
             log("done")
         }
@@ -215,7 +189,7 @@ final class MenuBarWindow: NSObject, NSTableViewDataSource, NSTableViewDelegate 
         window.center()
         let v = window.contentView!
 
-        let head = NSTextField(wrappingLabelWithString: "Right to left, as in the menu bar: Clock and Control Centre (macOS, pinned), the star, then yours. Drag the rows into your order, press SAVE ORDER. REORDER quits and reopens only the apps that are out of place. A new icon goes to the left end.")
+        let head = NSTextField(wrappingLabelWithString: "Right to left, as in the menu bar: Clock and Control Centre (macOS, pinned), the star, then yours. Drag the rows into your order, press SAVE ORDER. REORDER writes the places; each app takes its place when it next starts. A new icon goes to the left end.")
         head.font = .systemFont(ofSize: 12); head.textColor = .secondaryLabelColor
 
         for (id, title, w) in [("n", "#", 30.0), ("app", "App", 260.0), ("can", "Can it be ordered", 340.0)] {
