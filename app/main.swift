@@ -28,7 +28,11 @@ import AppKit
 // v13 (4.11.2026): Launcher (Mantra) is the first row, above Swift Matrix
 // v19 (23.12.2026, Marko: "It should only quit the Start menu, not close every application"): the last row is Quit Star
 // v18 (23.12.2026): the star registers itself to start at login (Login.swift) and asks to update at start
-let VERSION = 21
+// v22 (26.12.2026, Marko: "When I hover over star, I have some annoying pop-up coming up. I don't want pop-up ... the list is
+// not static. It's blinking."): nothing on hover, no card and no tooltip; the page's list stands still (Page.swift json)
+let VERSION = 22
+// a test star beside his (tests/page_test.cjs): no width in the menu bar, and it opens an app without bringing it to the front
+let TEST = ProcessInfo.processInfo.environment["STAR_TEST"] != nil
 let APP_NAME = "Star (Mantra)"
 let HOME = NSHomeDirectory()
 let CONF = HOME + "/.config"
@@ -154,7 +158,11 @@ final class Star {
     }
     func running(_ r: Row) -> [NSRunningApplication] {
         guard let id = bundleID(r) else { return [] }
-        return NSRunningApplication.runningApplications(withBundleIdentifier: id)
+        // an open app is a child of launchd; a command-line call of it (`Tailscale status`, every few seconds) is not
+        return NSRunningApplication.runningApplications(withBundleIdentifier: id).filter { a in
+            var i = proc_bsdinfo(); let n = Int32(MemoryLayout<proc_bsdinfo>.size)
+            return proc_pidinfo(a.processIdentifier, PROC_PIDTBSDINFO, 0, &i, n) != n || i.pbi_ppid == 1
+        }
     }
     func isOn(_ r: Row) -> Bool {
         r.kind == "app" ? !running(r).isEmpty : (luaOn[r.key] ?? false)
@@ -165,7 +173,7 @@ final class Star {
 
     func start(_ r: Row) {
         guard let p = r.path else { return }
-        let c = NSWorkspace.OpenConfiguration(); c.activates = true
+        let c = NSWorkspace.OpenConfiguration(); c.activates = !TEST
         NSWorkspace.shared.openApplication(at: URL(fileURLWithPath: p), configuration: c) { _, err in
             if let err = err { NSLog("star: %@ did not open: %@", r.key, err.localizedDescription) }
         }
@@ -241,7 +249,7 @@ final class Controller: NSObject {
         // there is Star, and after Star I have sound source. This is the fixed positioning on my menu bar."): the star's
         // place is asserted at every launch, before the item exists, so a drag or a new app never moves it for good
         MenuBarOrder.placeStar()
-        let it = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
+        let it = NSStatusBar.system.statusItem(withLength: TEST ? 0 : NSStatusItem.variableLength)
         it.button?.imagePosition = .imageLeading
         it.button?.attributedTitle = HoverCard.rightPipe()
         it.autosaveName = MenuBarOrder.STAR_NAME
@@ -261,16 +269,6 @@ final class Controller: NSObject {
         let lt = Timer(timeInterval: 12, repeats: true) { _ in self.star.refreshLuaInBackground() }
         RunLoop.main.add(lt, forMode: .common)
         item.button?.image = Controller.starImage()
-        item.button?.toolTip = "Star (Mantra) v\(VERSION): every app on one page; a click there opens it"
-        HoverCard.attach(to: item) { [weak self] in
-            let st = self?.star, rows = st?.rows ?? []
-            let apps = rows.filter { $0.kind == "app" }
-            let up = apps.filter { !(st?.running($0).isEmpty ?? true) }
-            var lines = ["Apps listed: \(apps.count)", "Running now: \(up.count)"]
-            lines.append("Hammerspoon (Lua rows): " + (st?.hsUp == true ? "up" : "down"))
-            if !up.isEmpty { lines.append("Up: " + up.prefix(4).map { $0.name }.joined(separator: ", ") + (up.count > 4 ? "…" : "")) }
-            return HoverCard.Content(name: "Star (Mantra)", what: "Opens every Mantra app", state: "v\(VERSION)", stateColor: .systemYellow, lines: lines)
-        }
         watchFiles()
         page.start()
         item.button?.target = self
@@ -331,7 +329,6 @@ final class Controller: NSObject {
     // v15: read again by itself when star-rows.json / star-order.json / star-groups.json change
     func reloadStar() {
         star.load(); star.loadLuaCache(); star.refreshLuaInBackground(); page.forgetIcons()
-        item.toolTip = "Star (Mantra) v\(VERSION): every app on one page; a click there opens it"
     }
     private var confWatch: DispatchSourceFileSystemObject?
     private var reloadPending = false

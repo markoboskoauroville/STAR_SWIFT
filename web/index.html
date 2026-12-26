@@ -67,10 +67,11 @@ function build(d) {
   marks(d);
   window.P = P = Panels.init({ page: "star", layoutUrl: "/api/layout", toggles: $("toggles"), menu: $("menu"), search: $("search"), items: "[data-key]" });
 }
+// touches only a row whose state changed
 function marks(d) {
   const on = new Map(d.apps.map(a => [a.key, a.on]));
-  for (const b of document.querySelectorAll("[data-key]")) { const o = !!on.get(b.dataset.key); b.classList.toggle("on", o); b.setAttribute("aria-label", b.querySelector("b").textContent + (o ? ", running" : "")); }
-  $("running").textContent = d.apps.filter(a => a.on).length + " of " + d.apps.length + " running";
+  for (const b of document.querySelectorAll("[data-key]")) { const o = !!on.get(b.dataset.key); if (b.dataset.on === String(o)) continue; b.dataset.on = o; b.classList.toggle("on", o); b.setAttribute("aria-label", b.querySelector("b").textContent + (o ? ", running" : "")); }
+  const n = d.apps.filter(a => a.on).length + " of " + d.apps.length + " running"; if ($("running").textContent !== n) $("running").textContent = n;
 }
 async function look() {
   let d; try { d = await get(); } catch (e) { return; }

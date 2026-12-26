@@ -1,17 +1,17 @@
 // The star's page (v21) in Chrome off-screen, on the built star of build/ with a config of its own (CFFIXED_USER_HOME: his
 // files, his layout and the installed star are not touched). Starts and stops everything itself; about half a minute.
 //   NO_INSTALL=1 ./build.sh && node tests/page_test.cjs
-// It opens ONE small app of ours that is not running (its window shows for some seconds) and quits it at the end, so it
-// first waits until nobody has touched the Mac for a minute (`--now`: does not wait).
+// It runs beside Marko and waits for nobody (v22): STAR_TEST=1 gives the test star no width in the menu bar and opens an app
+// without bringing it to the front. The one app it starts has no window at all; the test quits it at the end.
 const { chromium } = require('/Users/markobosko/Developer/arkod_web/node_modules/playwright');
 const { spawn, execFileSync } = require('child_process');
 const fs = require('fs'), os = require('os'), path = require('path');
 const ROOT = path.dirname(__dirname), BIN = path.join(ROOT, 'build/Star (Mantra).app/Contents/MacOS/Star');
-const SMALL = ['monitor', 'taskviewer', 'matrix'];
+const SMALL = ['keyboardlight'];
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const sh = (c, ...a) => { try { return execFileSync(c, a, { encoding: 'utf8' }); } catch (e) { return ''; } };
 const until = async (f, ms) => { const t = Date.now(); for (;;) { const v = await f(); if (v || Date.now() - t > ms) return v; await sleep(200); } };
-const idle = () => Number((sh('/usr/sbin/ioreg', '-c', 'IOHIDSystem', '-d', '4').match(/"HIDIdleTime" = (\d+)/) || [])[1] || 0) / 1e9;
+const front = () => (sh('/usr/bin/lsappinfo', 'info', '-only', 'bundlepath', sh('/usr/bin/lsappinfo', 'front').trim()).match(/="(.*)"/) || [])[1];
 // the open applications: pid -> .app (children of launchd, as tools/check_no_auto.py counts them)
 const apps = () => new Map(sh('/bin/ps', '-axo', 'pid=,ppid=,comm=').split('\n').map(l => l.match(/^\s*(\d+)\s+1\s+(\/Applications\/.*?\.app)\/Contents\/MacOS\/[^/]+$/)).filter(Boolean).map(m => [+m[1], m[2]]));
 const pids = a => [...apps()].filter(([, p]) => p === a).map(([i]) => i);
@@ -19,14 +19,12 @@ let bad = 0;
 const want = (k, got, exp) => { const ok = JSON.stringify(got) === JSON.stringify(exp); console.log((ok ? 'ok    ' : 'FAIL  ') + k + (ok ? '' : '  got ' + JSON.stringify(got) + ' want ' + JSON.stringify(exp))); if (!ok) bad++; };
 
 (async () => {
-  // before its star shows in the menu bar beside his: on 26.12.2026 a second star stood there for minutes and was quit by hand
-  if (!process.argv.includes('--now')) { if (idle() < 60) console.log('waiting until the Mac is left alone for a minute'); if (!await until(() => idle() >= 60, 600000)) { console.log('RED: the Mac was in use for ten minutes, nothing tested'); process.exitCode = 1; return; } }
   const file = JSON.parse(fs.readFileSync(path.join(ROOT, 'rows.json'))), rows = file.rows;
   const home = fs.mkdtempSync(path.join(os.tmpdir(), 'star-page-')), conf = path.join(home, '.config');
   fs.mkdirSync(conf); fs.copyFileSync(path.join(ROOT, 'rows.json'), path.join(conf, 'star-rows.json'));
   let star, b, mine = [];
   try {
-    star = spawn(BIN, [], { env: { ...process.env, CFFIXED_USER_HOME: home }, stdio: 'ignore' });
+    star = spawn(BIN, [], { env: { ...process.env, CFFIXED_USER_HOME: home, STAR_TEST: '1' }, stdio: 'ignore' });
     const url = await until(() => { try { return JSON.parse(fs.readFileSync(path.join(conf, 'mantra-ports.json'))).star.url; } catch (e) { return null; } }, 10000);
     if (!url) { want('the built star serves a page', false, true); return; }
     const post = (p, body, h) => fetch(url + p, { method: 'POST', headers: { 'Content-Type': 'application/json', ...h }, body: JSON.stringify(body || {}) }).then(r => r.status);
@@ -69,6 +67,28 @@ const want = (k, got, exp) => { const ok = JSON.stringify(got) === JSON.stringif
     want('a foreign page is refused', await post('/api/open', { key: 'nothing' }, { Origin: 'http://example.com' }), 403);
     want('an unknown app is refused', await post('/api/open', { key: 'nothing' }), 404);
 
+    // the list stands still (v22, Marko: "the list is not static. It's blinking"): v21 loaded the whole page again at each poll
+    await p.evaluate(() => {
+      const all = [...document.querySelectorAll('[data-key]')], w = window.STILL = { all, moved: 0, touched: [] };
+      const has = n => n.nodeType === 1 && (n.matches('[data-key]') || n.querySelector('[data-key]'));
+      new MutationObserver(l => { for (const m of l) {
+        if (m.type === 'childList') w.moved += [...m.addedNodes, ...m.removedNodes].filter(has).length;
+        const r = m.target.nodeType === 1 && m.target.closest('[data-key]'); if (r && !w.touched.includes(r.dataset.key)) w.touched.push(r.dataset.key);
+      } }).observe(document.body, { subtree: true, childList: true, attributes: true });
+    });
+    const still = () => p.evaluate(() => window.STILL ? { same: STILL.all.length > 0 && STILL.all.every((e, i) => e.isConnected && e === document.querySelectorAll('[data-key]')[i]), moved: STILL.moved, touched: STILL.touched } : 'the page was loaded again').catch(() => 'the page was loaded again');
+    let polls = 0; p.on('request', q => { if (q.url().endsWith('/api/apps')) polls++; });
+    // a command-line call of an app (Tailscale status, every few seconds) is not the app: its mark must not flicker
+    const ts = rows.find(x => x.key === 'tailscale'), tsBin = ts.app + '/Contents/MacOS/Tailscale', seen = new Set();
+    const call = fs.existsSync(tsBin) ? spawn(tsBin, ['status', '--json'], { stdio: 'ignore' }) : null;
+    await until(async () => {
+      seen.add((await fetch(url + '/api/apps').then(r => r.json())).apps.find(a => a.key === 'tailscale').on === !!pids(ts.app).length);
+      return polls >= 4;
+    }, 12000);
+    if (call) call.kill();
+    want('Tailscale is on only when the app runs', [...seen].filter(x => !x), []);
+    want('four polls later: the same rows, none replaced, none touched', await still(), { same: true, moved: 0, touched: [] });
+
     // the click: opens it, the mark turns green
     const r = SMALL.map(k => rows.find(x => x.key === k)).find(x => x && fs.existsSync(x.app) && !pids(x.app).length);
     if (!r) { want('a small app of ours that is not running', null, SMALL); return; }
@@ -78,8 +98,10 @@ const want = (k, got, exp) => { const ok = JSON.stringify(got) === JSON.stringif
     await p.click(`[data-key="${r.key}"]`);
     mine = await until(() => { const x = pids(r.app); return x.length ? x : null; }, 10000) || [];
     want('a click starts it (pid ' + mine + ')', mine.length, 1);
+    want('it did not take his front window', front() === r.app, false);
     await until(async () => (await mark())[0], 6000);
     want('the page shows it on, green', await mark(), [true, 'rgb(51, 209, 122)']);
+    want('and only its row was touched', await still(), { same: true, moved: 0, touched: [r.key] });
     await p.click(`[data-key="${r.key}"]`); await sleep(1500);
     want('a second click leaves it running', pids(r.app), mine);
     const after = apps();

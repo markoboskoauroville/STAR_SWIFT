@@ -128,7 +128,8 @@ final class PageServer {
         send(c, 200, d, type)
     }
     private func json(_ c: NWConnection, _ o: Any) {
-        send(c, 200, (try? JSONSerialization.data(withJSONObject: o)) ?? Data("{}".utf8), "application/json")
+        // sorted: without it the fields come in a new order at every call and the page took each poll for a new list (v21)
+        send(c, 200, (try? JSONSerialization.data(withJSONObject: o, options: .sortedKeys)) ?? Data("{}".utf8), "application/json")
     }
     private func send(_ c: NWConnection, _ code: Int, _ body: Data = Data(), _ type: String = "text/plain", cache: Bool = false) {
         let h = "HTTP/1.1 \(code) \(code == 200 ? "OK" : "No")\r\nContent-Type: \(type)\r\nContent-Length: \(body.count)\r\n"

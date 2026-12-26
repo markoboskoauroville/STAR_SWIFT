@@ -72,7 +72,7 @@ def live():
         if not mine: bad.append("Swift Matrix did not start for the test"); return
         time.sleep(2)
         before = apps()
-        star = subprocess.Popen([BIN], env=dict(os.environ, CFFIXED_USER_HOME=home),
+        star = subprocess.Popen([BIN], env=dict(os.environ, CFFIXED_USER_HOME=home, STAR_TEST="1"),
                                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         time.sleep(SECONDS)
         if star.poll() is not None: bad.append("the built Star ended by itself, exit %s" % star.returncode)
