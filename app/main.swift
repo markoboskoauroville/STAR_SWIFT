@@ -30,7 +30,7 @@ import AppKit
 // v18 (23.12.2026): the star registers itself to start at login (Login.swift) and asks to update at start
 // v22 (26.12.2026, Marko: "When I hover over star, I have some annoying pop-up coming up. I don't want pop-up ... the list is
 // not static. It's blinking."): nothing on hover, no card and no tooltip; the page's list stands still (Page.swift json)
-let VERSION = 22
+let VERSION = 23
 // a test star beside his (tests/page_test.cjs): no width in the menu bar, and it opens an app without bringing it to the front
 let TEST = ProcessInfo.processInfo.environment["STAR_TEST"] != nil
 let APP_NAME = "Star (Mantra)"
@@ -299,17 +299,17 @@ final class Controller: NSObject {
     @objc func quitStar() { NSApp.terminate(nil) }
     func openPage() { PageWindow.open(page.url) }
 
-    // the David star: two equilateral triangles, one up one down, soft white at 60 % (star.lua's drawing)
+    // the David star: two equilateral triangles, one up one down (star.lua's drawing); at rest the kit's orange (v23)
     // THE SIGN (Marko, 13.10.2026): "the logo is David Star or Yogic Star Shiva Shakti Balance Sri Aurobindo Ananda
     // Marko Yoga". Two equal triangles, one pointing up and one down, interlaced: the six-pointed star, never a
     // five-pointed one.
     // v7 (30.10.2026, Marko: "Let it be red"): the star is red while a macro records and green while one plays, as the
-    // Lua star was; Macro Recorder (Mantra) posts community.auroville.star.tint with "red", "green" or "" (back to white)
+    // Lua star was; Macro Recorder (Mantra) posts community.auroville.star.tint with "red", "green" or "" (back to orange)
     static func starImage(_ tint: String = "") -> NSImage { HoverCard.pipedIcon(rawStarImage(tint)) ?? rawStarImage(tint) }
     static func rawStarImage(_ tint: String = "") -> NSImage {
         let ink = tint == "red" ? NSColor(srgbRed: 1, green: 0.23, blue: 0.19, alpha: 1)
                 : tint == "green" ? NSColor(srgbRed: 0x33/255.0, green: 0xD1/255.0, blue: 0x7A/255.0, alpha: 1)
-                : NSColor(white: 1, alpha: 0.6)
+                : Ink.orange
         let s: CGFloat = 18
         let img = NSImage(size: NSSize(width: s, height: s), flipped: false) { _ in
             let R = s / 2 - 1.5, cx = s / 2, cy = s / 2, c30: CGFloat = 0.8660254

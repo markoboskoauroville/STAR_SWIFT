@@ -269,7 +269,7 @@ final class MenuBarWindow: NSObject, NSTableViewDataSource, NSTableViewDelegate 
         switch c?.identifier.rawValue {
         case "n": f.stringValue = "\(row + 1)"; f.textColor = .secondaryLabelColor
         case "app": f.stringValue = it.owner
-        default: f.stringValue = it.why; f.textColor = it.orderable ? .secondaryLabelColor : .systemOrange
+        default: f.stringValue = it.why; f.textColor = it.orderable ? .secondaryLabelColor : Ink.orange
         }
         return f
     }
