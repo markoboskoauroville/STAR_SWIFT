@@ -725,6 +725,15 @@
    "bundle": "community.auroville.groqaistudio"
   },
   {
+   "key": "workflow",
+   "name": "Mantra Workflow (pictures by hand: drag the reference and the prompt into Gemini, Claude sees what lands)",
+   "group": "Claude",
+   "kind": "app",
+   "app": "/Applications/Mantra Workflow (Mantra).app",
+   "about": "The hand-pack cards, refreshed by themselves; drag picture and text out; watches Downloads and tells Claude; door 127.0.0.1:8984",
+   "bundle": "community.auroville.mantraworkflow"
+  },
+  {
    "key": "audiopluginhost",
    "name": "Audio Plugin Host (Mantra) (any plugin on a sound file, driven from Python; see it work)",
    "group": "Audio Production",
