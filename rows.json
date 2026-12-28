@@ -117,7 +117,9 @@
     "Keyboard and mouse",
     "Automation",
     "Mantra app"
-   ]
+   ],
+   "what": "Helps the mouse: when a pop-up appears it puts the pointer on the default button, without clicking. Two top buttons of the trackball pressed together open Mission Control.",
+   "why": "Marko, 6.9.2026: \"when any pop-up window appears, find the default button and just position the mouse there. Same as Windows.\""
   },
   {
    "key": "enter",
@@ -132,7 +134,9 @@
     "Keyboard and mouse",
     "Automation",
     "Mantra app"
-   ]
+   ],
+   "what": "In a Claude page in Chrome, a plain Return sends the message and Shift+Return makes a new line.",
+   "why": "Pressing Command-Return was too much work for something done hundreds of times a day."
   },
   {
    "key": "sister",
@@ -537,7 +541,9 @@
     "AI",
     "Keyboard and mouse",
     "Mantra app"
-   ]
+   ],
+   "what": "Press F1 (English) or F2 (Croatian), talk, press it again: what you said is typed where the cursor is. The speakers are turned down while it listens.",
+   "why": "So that you can talk instead of type, with your words typed in for you."
   },
   {
    "key": "talkmode",
@@ -579,7 +585,9 @@
    "tags": [
     "Audio",
     "Mantra app"
-   ]
+   ],
+   "what": "Choose the microphone and the speaker, watch both on level meters, record, play and see the waveform. A take is gone when you quit, unless you save it.",
+   "why": "Marko, 31.10.2026: \"For now it is just a simple application which records audio, plays audio and then when I close the app deletes the audio\""
   },
   {
    "key": "soundplayer",
@@ -592,7 +600,9 @@
    "tags": [
     "Audio",
     "Mantra app"
-   ]
+   ],
+   "what": "Opens a sound file, shows its waveform and plays it. You can cut parts out without losing quality; the file changes only when you press SAVE.",
+   "why": "Marko, 29.11.2026: \"It's just a simple player. It has all the functions as player, and it shows the waveform. Simple.\""
   },
   {
    "key": "g815",
@@ -664,7 +674,9 @@
     "Keyboard and mouse",
     "System",
     "Mantra app"
-   ]
+   ],
+   "what": "A search box in the middle of the screen: type a few letters and open an app. The apps you opened last come first, as icons.",
+   "why": "Marko, 4.11.2026: \"When I open Star, there will be a launcher as the first option, but I want to have a shortcut to trigger the launcher\""
   },
   {
    "key": "djaysync",
@@ -767,7 +779,9 @@
     "Screen",
     "System",
     "Mantra app"
-   ]
+   ],
+   "what": "A stopwatch, a timer and a clock in one black window with enormous digits, read across a room.",
+   "why": "The phone stopwatch, brought to the Mac. Marko, 20.10.2026: \"convert it to a Swift app and add it to my star menu\""
   },
   {
    "key": "emmonitor",
@@ -961,7 +975,9 @@
     "Keyboard and mouse",
     "Ableton Live",
     "Mantra app"
-   ]
+   ],
+   "what": "Turns a knob or key of a MIDI controller into a command in Ableton Live, or into a key stroke in the app in front.",
+   "why": "Marko, 31.10.2026: \"make another application called MIDI Tools (Mantra) ... make it now independent\""
   },
   {
    "key": "macrorecorder",
@@ -975,7 +991,9 @@
     "Automation",
     "Keyboard and mouse",
     "Mantra app"
-   ]
+   ],
+   "what": "Records what you do with mouse and keyboard and plays it back. It writes it down as a script you can read and edit, and can find a button on the screen from a picture of it.",
+   "why": "Marko, 4.9.2026: \"build me in my start menu one more item, Macro Recorder. When it's checked, it works.\""
   },
   {
    "key": "resolvepages",
@@ -1211,7 +1229,9 @@
     "Automation",
     "Files and downloads",
     "Mantra app"
-   ]
+   ],
+   "what": "Shows the picture cards you and Claude make together, by hand. You drag the picture or the text straight into Gemini, and a new picture in Downloads is reported to Claude by itself.",
+   "why": "Marko, 27.12.2026: \"Webpage is not a good solution. Please build me Swift app with the same look and layout which we call Mantra workflow\""
   },
   {
    "key": "audiopluginhost",

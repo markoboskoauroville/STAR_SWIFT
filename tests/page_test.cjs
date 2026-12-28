@@ -8,7 +8,7 @@ const { spawn, execFileSync } = require('child_process');
 const fs = require('fs'), os = require('os'), path = require('path');
 const ROOT = path.dirname(__dirname), BIN = path.join(ROOT, 'build/Star (Mantra).app/Contents/MacOS/Star');
 const SMALL = ['keyboardlight'];
-const FIVE = ['taskviewer', 'matrix', 'find', 'keyboardmonitor', 'download'];      // the rows with a text (v26, the proof)
+const LATER = require('./not_yet_written.json').keys;                              // rows without a card text yet
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const sh = (c, ...a) => { try { return execFileSync(c, a, { encoding: 'utf8' }); } catch (e) { return ''; } };
 const until = async (f, ms) => { const t = Date.now(); for (;;) { const v = await f(); if (v || Date.now() - t > ms) return v; await sleep(200); } };
@@ -168,12 +168,12 @@ const want = (k, got, exp) => { const ok = JSON.stringify(got) === JSON.stringif
     await p.evaluate(() => scrollTo({ top: 500, behavior: 'instant' })); const y = await p.evaluate(() => scrollY);
     const mid = await p.evaluate(() => [...document.querySelectorAll('[data-key]')].find(e => { const b = e.getBoundingClientRect(); return b.top > 200 && b.bottom < 600; }).dataset.key);
     await row(mid).click(); await back(); want('Back: the same scroll place (' + y + ')', [y > 0, await p.evaluate(() => scrollY)], [true, y]);
-    for (const k of FIVE) {
+    for (const k of rows.map(x => x.key).filter(k => !LATER.includes(k))) {
       const x = rows.find(o => o.key === k); await row(k).click();
       want('the text of ' + k, [!!x.what && !!x.why, await card()], [true, { name: short(x), what: x.what, why: x.why, none: null }]); await back();
     }
     await q.reload(); await q.waitForSelector('[data-key]', { state: 'attached' }); await q.evaluate(() => window.P.ready);   // its panel was folded then
-    await q.locator(`[data-key="${FIVE[0]}"]`).click();
+    await q.locator(`[data-key="${'taskviewer'}"]`).click();
     want('the narrow window: the card fits', await q.evaluate(() => !!document.querySelector('#card').offsetHeight && document.documentElement.scrollWidth <= innerWidth), true);
     want('until here nothing was started or stopped', [calls, pids(r.app)], [[], []]);
     want('and the list was not touched', await still(), { same: true, moved: 0, touched: [] });
