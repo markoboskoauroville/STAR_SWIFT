@@ -14,6 +14,32 @@
   "Networking",
   "E16"
  ],
+ "tags": [
+  "Ableton Live",
+  "DaVinci Resolve",
+  "Claude",
+  "AI",
+  "Voice",
+  "Audio",
+  "Music",
+  "MIDI and controllers",
+  "Video",
+  "Camera",
+  "Streaming",
+  "Keyboard and mouse",
+  "Screen",
+  "Network",
+  "Phone",
+  "Files and downloads",
+  "System",
+  "Automation",
+  "Money",
+  "Tutorial and school",
+  "Client work",
+  "Monitor",
+  "Mantra app",
+  "Other maker"
+ ],
  "rows": [
   {
    "key": "agentmgr",
@@ -23,7 +49,13 @@
    "kind": "app",
    "app": "/Applications/Agent Manager (Mantra).app",
    "about": "Overview of every Claude Code session, its background agents and tasks, chromium-vm services and workers, phones, cloud sessions; refreshes every 5 s, read-only",
-   "bundle": "community.auroville.agentmanager"
+   "bundle": "community.auroville.agentmanager",
+   "tags": [
+    "Claude",
+    "Monitor",
+    "Phone",
+    "Mantra app"
+   ]
   },
   {
    "key": "matrix",
@@ -32,7 +64,12 @@
    "kind": "app",
    "app": "/Applications/Swift Matrix (Mantra).app",
    "about": "A simple task manager: every app running and everything that starts at login, each with QUIT and AUTO-START",
-   "bundle": "community.auroville.swiftmatrix"
+   "bundle": "community.auroville.swiftmatrix",
+   "tags": [
+    "System",
+    "Monitor",
+    "Mantra app"
+   ]
   },
   {
    "key": "taskviewer",
@@ -41,7 +78,12 @@
    "kind": "app",
    "app": "/Applications/Task Viewer (Mantra).app",
    "about": "A viewer only: every application and tool that runs, helpers added up, its share of the whole Mac's processor as a number and a bar, biggest first; never kills anything",
-   "bundle": "community.auroville.taskviewer"
+   "bundle": "community.auroville.taskviewer",
+   "tags": [
+    "System",
+    "Monitor",
+    "Mantra app"
+   ]
   },
   {
    "key": "dispatcher",
@@ -50,7 +92,14 @@
    "kind": "app",
    "app": "/Applications/Dispatcher (Mantra).app",
    "about": "Gives each shared thing (websites, keyboard, windows, Macro Recorder, renders) one holder at a time in a fair queue, and shows the AI spending per project",
-   "bundle": "community.auroville.dispatcher"
+   "bundle": "community.auroville.dispatcher",
+   "tags": [
+    "Claude",
+    "System",
+    "Automation",
+    "Money",
+    "Mantra app"
+   ]
   },
   {
    "key": "mouse",
@@ -59,7 +108,12 @@
    "kind": "app",
    "about": "When a pop-up appears, puts the pointer on its default button",
    "app": "/Applications/Automated Mouse Actions (Mantra).app",
-   "bundle": "community.auroville.automatedmouse"
+   "bundle": "community.auroville.automatedmouse",
+   "tags": [
+    "Keyboard and mouse",
+    "Automation",
+    "Mantra app"
+   ]
   },
   {
    "key": "enter",
@@ -68,7 +122,13 @@
    "kind": "app",
    "about": "A plain Return sends the message in a claude.ai tab; Shift+Return makes a new line",
    "app": "/Applications/Claude Enter (Mantra).app",
-   "bundle": "community.auroville.claudeenter"
+   "bundle": "community.auroville.claudeenter",
+   "tags": [
+    "Claude",
+    "Keyboard and mouse",
+    "Automation",
+    "Mantra app"
+   ]
   },
   {
    "key": "sister",
@@ -78,7 +138,12 @@
    "url": "http://127.0.0.1:8825",
    "about": "MANTRA CHAT: the page that mirrors this session and reads it aloud",
    "app": "/Applications/Sister App (Mantra).app",
-   "bundle": "community.auroville.sisterapp"
+   "bundle": "community.auroville.sisterapp",
+   "tags": [
+    "Claude",
+    "Voice",
+    "Mantra app"
+   ]
   },
   {
    "key": "download",
@@ -87,7 +152,12 @@
    "kind": "app",
    "about": "Every download, copy and move on this Mac: two panes with folder sizes, one queue, one at a time, each with its own line",
    "app": "/Applications/Download, Copy and Move (Mantra).app",
-   "bundle": "community.auroville.downloadmonitor"
+   "bundle": "community.auroville.downloadmonitor",
+   "tags": [
+    "Files and downloads",
+    "System",
+    "Mantra app"
+   ]
   },
   {
    "key": "netaggregate",
@@ -96,7 +166,12 @@
    "kind": "app",
    "about": "Joins the Wi-Fi and the phone on USB into one internet (mantra_networkaggregate); ONE CONNECTION switches it off",
    "app": "/Applications/Network Aggregate Connection Keeper (Mantra).app",
-   "bundle": "com.mantra.connectionkeeper.stripe"
+   "bundle": "com.mantra.connectionkeeper.stripe",
+   "tags": [
+    "Network",
+    "Phone",
+    "Mantra app"
+   ]
   },
   {
    "key": "lanscanner",
@@ -105,7 +180,12 @@
    "kind": "app",
    "about": "One window, one button SCAN: every device on the current network, from the router's own ARP table, Bonjour and reverse DNS; lanscan prints the same in the terminal",
    "app": "/Applications/LAN Scanner (Mantra).app",
-   "bundle": "community.auroville.lanscanner"
+   "bundle": "community.auroville.lanscanner",
+   "tags": [
+    "Network",
+    "Monitor",
+    "Mantra app"
+   ]
   },
   {
    "key": "connectioncontroller",
@@ -114,7 +194,12 @@
    "kind": "app",
    "about": "The active interface first; green Internet, yellow local network, red none. IGNORE disables that macOS network service and remembering it keeps it ignored.",
    "app": "/Applications/Connection Controller Dashboard Viewer (Mantra).app",
-   "bundle": "community.auroville.connectioncontrollerdashboardviewer"
+   "bundle": "community.auroville.connectioncontrollerdashboardviewer",
+   "tags": [
+    "Network",
+    "Monitor",
+    "Mantra app"
+   ]
   },
   {
    "key": "vpn",
@@ -122,7 +207,11 @@
    "group": "Networking",
    "kind": "app",
    "app": "/Applications/VPN (Mantra).app",
-   "bundle": "com.mantraproductions.vpn"
+   "bundle": "com.mantraproductions.vpn",
+   "tags": [
+    "Network",
+    "Mantra app"
+   ]
   },
   {
    "key": "routermode",
@@ -130,7 +219,11 @@
    "group": "Networking",
    "kind": "app",
    "app": "/Applications/Router Mode (Mantra).app",
-   "bundle": "community.auroville.routermode"
+   "bundle": "community.auroville.routermode",
+   "tags": [
+    "Network",
+    "Mantra app"
+   ]
   },
   {
    "key": "tailscale",
@@ -138,7 +231,12 @@
    "group": "Networking",
    "kind": "app",
    "app": "/Applications/Tailscale.app",
-   "bundle": "io.tailscale.ipn.macsys"
+   "bundle": "io.tailscale.ipn.macsys",
+   "tags": [
+    "Network",
+    "Phone",
+    "Other maker"
+   ]
   },
   {
    "key": "protonvpn",
@@ -146,7 +244,11 @@
    "group": "Networking",
    "kind": "app",
    "app": "/Applications/ProtonVPN.app",
-   "bundle": "ch.protonvpn.mac"
+   "bundle": "ch.protonvpn.mac",
+   "tags": [
+    "Network",
+    "Other maker"
+   ]
   },
   {
    "key": "starapi",
@@ -155,7 +257,13 @@
    "kind": "app",
    "about": "Keeps the common Star API running for the phone and cloud sessions (STAR_API); ON / OFF in its window",
    "app": "/Applications/Star API (Mantra).app",
-   "bundle": "community.auroville.starapi"
+   "bundle": "community.auroville.starapi",
+   "tags": [
+    "Network",
+    "Phone",
+    "Automation",
+    "Mantra app"
+   ]
   },
   {
    "key": "resolveactions",
@@ -164,7 +272,14 @@
    "kind": "app",
    "about": "Everything for Resolve in one app: pages on ⌥`, HD/UHD, the import button, one-button actions",
    "app": "/Applications/DaVinci Resolve Assistant (Mantra).app",
-   "bundle": "community.auroville.davinciresolveactions"
+   "bundle": "community.auroville.davinciresolveactions",
+   "tags": [
+    "DaVinci Resolve",
+    "Video",
+    "Keyboard and mouse",
+    "Automation",
+    "Mantra app"
+   ]
   },
   {
    "key": "gradingtutorial",
@@ -173,7 +288,14 @@
    "kind": "app",
    "app": "/Applications/DaVinci Grading Tutorial (Mantra).app",
    "about": "The one-button grading workflow taught by voice, diagrams and pictures: balance, curves, Film Look Creator, export for Svemir; offline",
-   "bundle": "community.auroville.resolvegradingtutorial"
+   "bundle": "community.auroville.resolvegradingtutorial",
+   "tags": [
+    "DaVinci Resolve",
+    "Video",
+    "Voice",
+    "Tutorial and school",
+    "Mantra app"
+   ]
   },
   {
    "key": "e16resolve",
@@ -182,7 +304,14 @@
    "kind": "app",
    "app": "/Applications/E16 for DaVinci Resolve (Mantra).app",
    "about": "Columns 1 to 4 of the E16: SOLO, MUTE, VOLUME, PAN; rows: four audio tracks, their names on the screen; Shift twice turns the pages (A5–A8 and on). Only one E16 app at a time.",
-   "bundle": "community.auroville.e16resolve"
+   "bundle": "community.auroville.e16resolve",
+   "tags": [
+    "DaVinci Resolve",
+    "MIDI and controllers",
+    "Audio",
+    "Video",
+    "Mantra app"
+   ]
   },
   {
    "key": "cloning",
@@ -191,7 +320,12 @@
    "kind": "app",
    "about": "Clone a voice, choose which one talks, and test every voice you have",
    "app": "/Applications/Voice Cloning (Mantra).app",
-   "bundle": "community.auroville.voicecloning"
+   "bundle": "community.auroville.voicecloning",
+   "tags": [
+    "AI",
+    "Voice",
+    "Mantra app"
+   ]
   },
   {
    "key": "find",
@@ -200,7 +334,12 @@
    "kind": "app",
    "about": "One folder, a name or words: the terminal find or the Spotlight index, live; settings show what Spotlight knows",
    "app": "/Applications/Find a File (Mantra).app",
-   "bundle": "community.auroville.findafile"
+   "bundle": "community.auroville.findafile",
+   "tags": [
+    "Files and downloads",
+    "System",
+    "Mantra app"
+   ]
   },
   {
    "key": "dock",
@@ -209,7 +348,12 @@
    "kind": "app",
    "about": "Control-backtick switches between everything on the Dock, running or not",
    "app": "/Applications/Dock Switcher (Mantra).app",
-   "bundle": "community.auroville.dockswitcher"
+   "bundle": "community.auroville.dockswitcher",
+   "tags": [
+    "Keyboard and mouse",
+    "System",
+    "Mantra app"
+   ]
   },
   {
    "key": "appstore",
@@ -218,7 +362,12 @@
    "kind": "app",
    "about": "Search for an app, fetch the developer's own .dmg, install it",
    "app": "/Applications/App Store (Mantra).app",
-   "bundle": "community.auroville.appstore"
+   "bundle": "community.auroville.appstore",
+   "tags": [
+    "Files and downloads",
+    "System",
+    "Mantra app"
+   ]
   },
   {
    "key": "appledoor",
@@ -227,7 +376,12 @@
    "kind": "app",
    "about": "Opens Apple's update servers for thirty minutes, then shuts them again",
    "app": "/Applications/Apple Door (Mantra).app",
-   "bundle": "community.auroville.appledoor"
+   "bundle": "community.auroville.appledoor",
+   "tags": [
+    "System",
+    "Network",
+    "Mantra app"
+   ]
   },
   {
    "key": "freedom",
@@ -236,7 +390,12 @@
    "kind": "app",
    "about": "Every Apple service and server, step by step: check, free, undo",
    "app": "/Applications/Freedom (Mantra).app",
-   "bundle": "community.auroville.freedom"
+   "bundle": "community.auroville.freedom",
+   "tags": [
+    "System",
+    "Network",
+    "Mantra app"
+   ]
   },
   {
    "key": "liveactions",
@@ -245,7 +404,14 @@
    "kind": "app",
    "about": "Everything for Live in one app: A1, MIDI to MK Control, MIDI to Key Stroke (reads MIDI: in the E16 group, one MIDI app at a time)",
    "app": "/Applications/Ableton Live Assistant (Mantra).app",
-   "bundle": "community.auroville.abletonliveactions"
+   "bundle": "community.auroville.abletonliveactions",
+   "tags": [
+    "Ableton Live",
+    "MIDI and controllers",
+    "Music",
+    "Keyboard and mouse",
+    "Mantra app"
+   ]
   },
   {
    "key": "oxi",
@@ -254,7 +420,14 @@
    "kind": "app",
    "about": "The OXI E16 in Remote Mode drives Live: knob n sends CC n and note n over 112 pages, its own screen, Shift twice picks a page, profiles placed on pages, a Claude chat per knob",
    "app": "/Applications/E16 Ableton Remote (Mantra).app",
-   "bundle": "community.auroville.djmantraabletonremote"
+   "bundle": "community.auroville.djmantraabletonremote",
+   "tags": [
+    "Ableton Live",
+    "MIDI and controllers",
+    "Music",
+    "Claude",
+    "Mantra app"
+   ]
   },
   {
    "key": "a1",
@@ -263,7 +436,13 @@
    "kind": "app",
    "about": "Ableton fitted to your hands: the keys, the markers, the loop and the clock blob (the A1 tab of Ableton Live Assistant)",
    "app": "/Applications/Ableton Live Assistant (Mantra).app",
-   "bundle": "community.auroville.abletonliveactions"
+   "bundle": "community.auroville.abletonliveactions",
+   "tags": [
+    "Ableton Live",
+    "Keyboard and mouse",
+    "Music",
+    "Mantra app"
+   ]
   },
   {
    "key": "keys",
@@ -272,7 +451,12 @@
    "kind": "app",
    "about": "Opens any file of keys and tests each with the cheapest read call; Google keys API by API",
    "app": "/Applications/KeyringTester (Mantra).app",
-   "bundle": "community.auroville.keyringtester"
+   "bundle": "community.auroville.keyringtester",
+   "tags": [
+    "Files and downloads",
+    "System",
+    "Mantra app"
+   ]
   },
   {
    "key": "installer",
@@ -281,7 +465,12 @@
    "kind": "app",
    "about": "Records every file an installer writes, so it can all be taken out again",
    "app": "/Applications/Installation Logger (Mantra).app",
-   "bundle": "community.auroville.installationlogger"
+   "bundle": "community.auroville.installationlogger",
+   "tags": [
+    "Files and downloads",
+    "System",
+    "Mantra app"
+   ]
   },
   {
    "key": "speechify",
@@ -290,7 +479,12 @@
    "kind": "app",
    "about": "Opening: Chrome starts in the ticked profiles. Closing: Speechify's Home window at launch, the Login Item Added banner after 3 s",
    "app": "/Applications/Opening and Closing (Mantra).app",
-   "bundle": "community.auroville.speechifysplashcloser"
+   "bundle": "community.auroville.speechifysplashcloser",
+   "tags": [
+    "Automation",
+    "System",
+    "Mantra app"
+   ]
   },
   {
    "key": "monitor",
@@ -299,7 +493,12 @@
    "kind": "app",
    "about": "The page that runs the star: start, stop, reorder, and how long each app has run",
    "app": "/Applications/Star Monitor (Mantra).app",
-   "bundle": "community.auroville.starmonitor"
+   "bundle": "community.auroville.starmonitor",
+   "tags": [
+    "Monitor",
+    "System",
+    "Mantra app"
+   ]
   },
   {
    "key": "claudevoice",
@@ -308,7 +507,13 @@
    "kind": "app",
    "app": "/Applications/Voice Engine (Mantra).app",
    "about": "One app since 1.11.2026 (Claude to Marko Voice + Voice of Claude): the engine on or off with its three parts, which voice speaks, how the subtitles look",
-   "bundle": "community.auroville.voiceengine"
+   "bundle": "community.auroville.voiceengine",
+   "tags": [
+    "Claude",
+    "Voice",
+    "Audio",
+    "Mantra app"
+   ]
   },
   {
    "key": "transcribe",
@@ -317,7 +522,14 @@
    "kind": "app",
    "about": "F1: talk, F1 again: what you said is cleaned in your style and typed where the cursor is; the speakers go to 6 % while it listens",
    "app": "/Applications/Vox to Txt (Mantra).app",
-   "bundle": "com.mantra.voicetotext"
+   "bundle": "com.mantra.voicetotext",
+   "tags": [
+    "Voice",
+    "Claude",
+    "AI",
+    "Keyboard and mouse",
+    "Mantra app"
+   ]
   },
   {
    "key": "talkmode",
@@ -326,7 +538,13 @@
    "kind": "app",
    "app": "/Applications/Talk Mode (Mantra).app",
    "about": "Listens, waits for your pause, writes your words into the chosen Claude Code session, stays deaf while the voice speaks; LISTENING / HEARD / CLAUDE IS THINKING / SPEAKING readable from the camera",
-   "bundle": "community.auroville.talkmode"
+   "bundle": "community.auroville.talkmode",
+   "tags": [
+    "Claude",
+    "Voice",
+    "AI",
+    "Mantra app"
+   ]
   },
   {
    "key": "spectral",
@@ -335,7 +553,12 @@
    "kind": "app",
    "app": "/Applications/Spectral Analyzer (Mantra).app",
    "about": "Any sound passed through and measured like FLUX:: Analyzer; the voice's clips checked for clicks",
-   "bundle": "community.auroville.spectralanalyzer"
+   "bundle": "community.auroville.spectralanalyzer",
+   "tags": [
+    "Audio",
+    "Monitor",
+    "Mantra app"
+   ]
   },
   {
    "key": "soundrecorder",
@@ -344,7 +567,11 @@
    "kind": "app",
    "app": "/Applications/Sound Recorder (Mantra).app",
    "about": "Input and output with their volume and VU meters in SoundSource's look; record, play, the waveform; nothing kept after QUIT",
-   "bundle": "community.auroville.mantrasoundrecorder"
+   "bundle": "community.auroville.mantrasoundrecorder",
+   "tags": [
+    "Audio",
+    "Mantra app"
+   ]
   },
   {
    "key": "soundplayer",
@@ -353,7 +580,11 @@
    "kind": "app",
    "app": "/Applications/Sound Player (Mantra).app",
    "about": "Waveform with zoom and loop selection, seek, previous and next file in the folder, volume, speed; files are only read",
-   "bundle": "community.auroville.mantrasoundplayer"
+   "bundle": "community.auroville.mantrasoundplayer",
+   "tags": [
+    "Audio",
+    "Mantra app"
+   ]
   },
   {
    "key": "g815",
@@ -362,7 +593,11 @@
    "kind": "app",
    "app": "/Applications/G815 Lights.app",
    "about": "Every key of the G815 its own still colour and brightness, three banks M1 M2 M3, painted at every start",
-   "bundle": "community.auroville.g815lights"
+   "bundle": "community.auroville.g815lights",
+   "tags": [
+    "Keyboard and mouse",
+    "Mantra app"
+   ]
   },
   {
    "key": "keyboardmonitor",
@@ -371,7 +606,12 @@
    "kind": "app",
    "app": "/Applications/Keyboard Monitor (Mantra).app",
    "about": "One big glass blob like the volume blob, centred low on the screen: the key just pressed until the next one; ✕ quits",
-   "bundle": "community.auroville.keyboardmonitor"
+   "bundle": "community.auroville.keyboardmonitor",
+   "tags": [
+    "Keyboard and mouse",
+    "Screen",
+    "Mantra app"
+   ]
   },
   {
    "key": "keyboardlight",
@@ -380,7 +620,12 @@
    "kind": "app",
    "app": "/Applications/Keyboard Light Service (Mantra).app",
    "about": "Background service, no Dock or menu bar icon: Fn+F1 darker, Fn+F2 brighter keyboard light in 1/16 steps; plain F1/F2 untouched; kbdctl status|up|down|set N",
-   "bundle": "community.auroville.keyboardlight"
+   "bundle": "community.auroville.keyboardlight",
+   "tags": [
+    "Keyboard and mouse",
+    "System",
+    "Mantra app"
+   ]
   },
   {
    "key": "webcamviewer",
@@ -389,7 +634,13 @@
    "kind": "app",
    "app": "/Applications/Webcam Recorder (Mantra).app",
    "about": "Any camera and sound input; the VU on the left edge; ● records ~/Movies/mb_….mov H.265 1080p with the real-time time code; ⌘F full screen, Escape back",
-   "bundle": "community.auroville.webcamviewer"
+   "bundle": "community.auroville.webcamviewer",
+   "tags": [
+    "Camera",
+    "Video",
+    "Audio",
+    "Mantra app"
+   ]
   },
   {
    "key": "launcher",
@@ -398,7 +649,12 @@
    "kind": "app",
    "app": "/Applications/Launcher (Mantra).app",
    "about": "The search box: Pause (or the star’s first row) opens it in the middle of the screen; the apps you opened last come first as icons; type to filter; ⌘, settings",
-   "bundle": "com.mantra.starlauncher"
+   "bundle": "com.mantra.starlauncher",
+   "tags": [
+    "Keyboard and mouse",
+    "System",
+    "Mantra app"
+   ]
   },
   {
    "key": "djaysync",
@@ -407,7 +663,12 @@
    "kind": "app",
    "about": "Both sides in one window, each playlist SAME / NEW / CHANGED; SYNC Mac -> phone, PULL phone -> djay; can sync by itself when the phone appears",
    "app": "/Applications/djay Sync (Mantra).app",
-   "bundle": "community.auroville.djaysync"
+   "bundle": "community.auroville.djaysync",
+   "tags": [
+    "Music",
+    "Phone",
+    "Mantra app"
+   ]
   },
   {
    "key": "djtransfer",
@@ -416,7 +677,14 @@
    "kind": "app",
    "about": "Live view of djay-sync / adb push: playlist, file, FROM -> TO, file and total bars, MB/s, ETA, files done and skipped",
    "app": "/Applications/DJ Transfer Monitor (Mantra).app",
-   "bundle": "community.auroville.djtransfermonitor"
+   "bundle": "community.auroville.djtransfermonitor",
+   "tags": [
+    "Music",
+    "Phone",
+    "Files and downloads",
+    "Monitor",
+    "Mantra app"
+   ]
   },
   {
    "key": "screenshot2tidal",
@@ -425,7 +693,12 @@
    "kind": "app",
    "about": "Reads the newest 3 Desktop screenshots on the Mac (Vision), artist / title rows, finds each on TIDAL with a confidence, CREATE PLAYLIST on his account",
    "app": "/Applications/Screenshot to TIDAL (Mantra).app",
-   "bundle": "community.auroville.screenshot2tidal"
+   "bundle": "community.auroville.screenshot2tidal",
+   "tags": [
+    "Music",
+    "Automation",
+    "Mantra app"
+   ]
   },
   {
    "key": "yshai",
@@ -434,7 +707,13 @@
    "kind": "app",
    "about": "Checks every lesson of the course against LESSON<N>: Complete / Missing / partial, DOWNLOAD MISSING or per lesson, never the same file twice (videos by duration); videos through Video DownloadHelper's ffmpeg, Notation PDFs",
    "app": "/Applications/Yshai Afterman Percussion School (Mantra).app",
-   "bundle": "community.auroville.yshaischool"
+   "bundle": "community.auroville.yshaischool",
+   "tags": [
+    "Music",
+    "Tutorial and school",
+    "Files and downloads",
+    "Mantra app"
+   ]
   },
   {
    "key": "jambox",
@@ -443,7 +722,13 @@
    "kind": "app",
    "about": "Looping pedal: SPACE, play, SPACE; the loop is found and Google Magenta RealTime 3, on this Mac, adds one instrument after another; number keys switch them, Enter records the arrangement, export for Ableton Live; three skins; http://127.0.0.1:8981",
    "app": "/Applications/Jambox (Mantra).app",
-   "bundle": "community.auroville.jambox"
+   "bundle": "community.auroville.jambox",
+   "tags": [
+    "Music",
+    "Audio",
+    "AI",
+    "Mantra app"
+   ]
   },
   {
    "key": "alfaplugins",
@@ -452,7 +737,13 @@
    "kind": "app",
    "about": "Watches ALFA TriggerPan, subALFA Submerge and ALFA satBand for Coming soon to become FREE or DOWNLOAD; opens Firefox once and never downloads automatically",
    "app": "/Applications/ALFA Plugin Watcher (Mantra).app",
-   "bundle": "community.auroville.alfapluginwatcher"
+   "bundle": "community.auroville.alfapluginwatcher",
+   "tags": [
+    "Audio",
+    "Monitor",
+    "Files and downloads",
+    "Mantra app"
+   ]
   },
   {
    "key": "timer",
@@ -461,7 +752,12 @@
    "kind": "app",
    "app": "/Applications/Timer Stopwatch Clock (Mantra).app",
    "about": "A stopwatch, a timer and a clock in one black window, read across a room",
-   "bundle": "community.auroville.timerstopwatchclock"
+   "bundle": "community.auroville.timerstopwatchclock",
+   "tags": [
+    "Screen",
+    "System",
+    "Mantra app"
+   ]
   },
   {
    "key": "emmonitor",
@@ -470,7 +766,14 @@
    "kind": "app",
    "app": "/Applications/Elevate Media Project Monitor (Mantra).app",
    "about": "The credits of every service Elevate Media uses, what they buy, green / amber / red against the work left, top-up alerts, statistics and CSV export",
-   "bundle": "community.auroville.elevatemediamonitor"
+   "bundle": "community.auroville.elevatemediamonitor",
+   "tags": [
+    "Client work",
+    "Money",
+    "Video",
+    "Monitor",
+    "Mantra app"
+   ]
   },
   {
    "key": "cqtutorial",
@@ -479,7 +782,13 @@
    "kind": "app",
    "app": "/Applications/CQ MixPad Tutorial (Mantra).app",
    "about": "The CQ-12T taught by voice, diagrams and the hand with a ring in CQ MixPad and Live; the Santoshi concert as the case study; offline",
-   "bundle": "community.auroville.cqmixpadtutorial"
+   "bundle": "community.auroville.cqmixpadtutorial",
+   "tags": [
+    "Audio",
+    "Tutorial and school",
+    "Voice",
+    "Mantra app"
+   ]
   },
   {
    "key": "mantravirtualcam",
@@ -488,7 +797,14 @@
    "kind": "app",
    "app": "/Applications/Virtual Cam (Mantra).app",
    "about": "Connects to the phone on the USB cable; its picture is the Mac webcam; its whole camera screen is in the window, mouse and keyboard",
-   "bundle": "com.mantraproductions.mantravirtualcam"
+   "bundle": "com.mantraproductions.mantravirtualcam",
+   "tags": [
+    "Camera",
+    "Video",
+    "Phone",
+    "Streaming",
+    "Mantra app"
+   ]
   },
   {
    "key": "obs",
@@ -497,7 +813,13 @@
    "kind": "app",
    "app": "/Applications/OBS.app",
    "about": "Open it only when you want to mix. While it runs, OBS Virtual Camera sends the OBS mix; when it closes, Virtual Cam (Mantra) is the webcam again",
-   "bundle": "com.obsproject.obs-studio"
+   "bundle": "com.obsproject.obs-studio",
+   "tags": [
+    "Camera",
+    "Video",
+    "Streaming",
+    "Other maker"
+   ]
   },
   {
    "key": "darken",
@@ -506,7 +828,12 @@
    "kind": "app",
    "about": "⌃⌥⌘F1 darkens every screen to complete darkness; ⌃⌥⌘F1 again brings full light",
    "app": "/Applications/Screen Brightness Darkening the Screen (Mantra).app",
-   "bundle": "com.mantra.darkenthescreens"
+   "bundle": "com.mantra.darkenthescreens",
+   "tags": [
+    "Screen",
+    "System",
+    "Mantra app"
+   ]
   },
   {
    "key": "codefiller",
@@ -515,7 +842,13 @@
    "kind": "app",
    "about": "Watches the Nothing phone's SMS and notifications over USB; a new verification code goes into the focused text box, else the clipboard",
    "app": "/Applications/Code Filler (Mantra).app",
-   "bundle": "community.auroville.mantracodefiller"
+   "bundle": "community.auroville.mantracodefiller",
+   "tags": [
+    "Phone",
+    "Automation",
+    "Keyboard and mouse",
+    "Mantra app"
+   ]
   },
   {
    "key": "answerclaude",
@@ -524,7 +857,12 @@
    "kind": "app",
    "about": "Claude's questions and permission prompts answered from one small window",
    "app": "/Applications/Answer Claude (Mantra).app",
-   "bundle": "community.auroville.answerclaude"
+   "bundle": "community.auroville.answerclaude",
+   "tags": [
+    "Claude",
+    "Automation",
+    "Mantra app"
+   ]
   },
   {
    "key": "claudemon",
@@ -533,7 +871,12 @@
    "kind": "app",
    "app": "/Applications/Claude Code Monitor (Mantra).app",
    "about": "One line per Claude Code session: name (topic), what it does, its last prompt; GO TO, TOPIC, SUMMARIZE, CLOSE; HOOK ON | OFF",
-   "bundle": "community.auroville.claudecodemonitor"
+   "bundle": "community.auroville.claudecodemonitor",
+   "tags": [
+    "Claude",
+    "Monitor",
+    "Mantra app"
+   ]
   },
   {
    "key": "costagent",
@@ -542,7 +885,14 @@
    "kind": "app",
    "app": "/Applications/Cost Agent (Mantra).app",
    "about": "Money spent today / this week / this month per provider and process, the questions waiting (YES / NO) and the history of your answers; the gate asks before every paid call",
-   "bundle": "community.auroville.costagent"
+   "bundle": "community.auroville.costagent",
+   "tags": [
+    "Claude",
+    "AI",
+    "Money",
+    "Monitor",
+    "Mantra app"
+   ]
   },
   {
    "key": "controllermapper",
@@ -551,7 +901,13 @@
    "kind": "app",
    "about": "Buttons and knobs of his MIDI and game controllers mapped to keys and actions",
    "app": "/Applications/Controller Mapper (Mantra).app",
-   "bundle": "community.auroville.controllermapper"
+   "bundle": "community.auroville.controllermapper",
+   "tags": [
+    "MIDI and controllers",
+    "Keyboard and mouse",
+    "Automation",
+    "Mantra app"
+   ]
   },
   {
    "key": "freevoiceconvert",
@@ -560,7 +916,13 @@
    "kind": "app",
    "about": "Seed-VC voice conversion, same length frame by frame, studio-profile EQ, -16 LUFS",
    "app": "/Applications/Free Voice Convert Equalizer (Mantra).app",
-   "bundle": "community.auroville.freevoiceconvert"
+   "bundle": "community.auroville.freevoiceconvert",
+   "tags": [
+    "AI",
+    "Voice",
+    "Audio",
+    "Mantra app"
+   ]
   },
   {
    "key": "importbutton",
@@ -569,7 +931,12 @@
    "kind": "app",
    "about": "One floating button that imports files into the app in front",
    "app": "/Applications/Import Button (Mantra).app",
-   "bundle": "community.auroville.importbutton"
+   "bundle": "community.auroville.importbutton",
+   "tags": [
+    "Keyboard and mouse",
+    "Automation",
+    "Mantra app"
+   ]
   },
   {
    "key": "miditools",
@@ -578,7 +945,13 @@
    "kind": "app",
    "about": "MIDI notes and CCs turned into MK Control actions and key strokes",
    "app": "/Applications/MIDI Tools (Mantra).app",
-   "bundle": "community.auroville.miditools"
+   "bundle": "community.auroville.miditools",
+   "tags": [
+    "MIDI and controllers",
+    "Keyboard and mouse",
+    "Ableton Live",
+    "Mantra app"
+   ]
   },
   {
    "key": "macrorecorder",
@@ -587,7 +960,12 @@
    "kind": "app",
    "about": "Records mouse and keyboard, plays back relative to the window; RECALIBRATE",
    "app": "/Applications/Macro Recorder (Mantra).app",
-   "bundle": "community.auroville.macrorecorder"
+   "bundle": "community.auroville.macrorecorder",
+   "tags": [
+    "Automation",
+    "Keyboard and mouse",
+    "Mantra app"
+   ]
   },
   {
    "key": "resolvepages",
@@ -596,7 +974,12 @@
    "kind": "app",
    "about": "Switches DaVinci Resolve's pages from a small window",
    "app": "/Applications/Resolve Pages (Mantra).app",
-   "bundle": "community.auroville.resolvepages"
+   "bundle": "community.auroville.resolvepages",
+   "tags": [
+    "DaVinci Resolve",
+    "Video",
+    "Mantra app"
+   ]
   },
   {
    "key": "stemseparation",
@@ -605,7 +988,13 @@
    "kind": "app",
    "about": "Splits a song into stems on this Mac",
    "app": "/Applications/Stem Separation (Mantra).app",
-   "bundle": "community.auroville.stemseparation"
+   "bundle": "community.auroville.stemseparation",
+   "tags": [
+    "Audio",
+    "Music",
+    "AI",
+    "Mantra app"
+   ]
   },
   {
    "key": "streamdeckremote",
@@ -614,7 +1003,13 @@
    "kind": "app",
    "about": "Drives the Stream Deck and the phone app Stream Deck Remote as one deck: APPS and OBS profiles, presses mirrored",
    "app": "/Applications/Stream Deck Remote (Mantra).app",
-   "bundle": "community.auroville.streamdeckremote"
+   "bundle": "community.auroville.streamdeckremote",
+   "tags": [
+    "MIDI and controllers",
+    "Streaming",
+    "Phone",
+    "Mantra app"
+   ]
   },
   {
    "key": "uhdhddisplay",
@@ -623,7 +1018,11 @@
    "kind": "app",
    "about": "Switches a display between UHD and HD resolution",
    "app": "/Applications/UHD HD Display (Mantra).app",
-   "bundle": "community.auroville.uhdhddisplay"
+   "bundle": "community.auroville.uhdhddisplay",
+   "tags": [
+    "Screen",
+    "Mantra app"
+   ]
   },
   {
    "key": "chromiumvm",
@@ -632,7 +1031,12 @@
    "kind": "app",
    "app": "/Applications/Remote Viewing (Mantra).app",
    "about": "The Chrome computer in Oracle Cloud: its screen in a window, clipboard shared both ways, files dropped on it go to the VM",
-   "bundle": "community.auroville.chromiumvm"
+   "bundle": "community.auroville.chromiumvm",
+   "tags": [
+    "Network",
+    "Screen",
+    "Mantra app"
+   ]
   },
   {
    "key": "vmrouter",
@@ -641,7 +1045,13 @@
    "kind": "app",
    "app": "/Applications/VM Router (Mantra).app",
    "about": "One door to the Chrome VM for many sessions at once: each session its own tab, account and folder, clipboard and keys one at a time, Gemini paced per account",
-   "bundle": "community.auroville.vmrouter"
+   "bundle": "community.auroville.vmrouter",
+   "tags": [
+    "Network",
+    "Claude",
+    "Automation",
+    "Mantra app"
+   ]
   },
   {
    "key": "streamdash",
@@ -650,7 +1060,14 @@
    "kind": "app",
    "app": "/Applications/Streaming Dashboard (Mantra).app",
    "about": "PHONE · MAC · VM · SITE lights, 1 START the VM test stream, 2 GO LIVE as VM Test, Mac → VM speed, viewers and the speed of each, VM CPU/RAM/net, SIM data left; the same page on the VM at :8996",
-   "bundle": "community.auroville.streamingdashboard"
+   "bundle": "community.auroville.streamingdashboard",
+   "tags": [
+    "Streaming",
+    "Video",
+    "Phone",
+    "Monitor",
+    "Mantra app"
+   ]
   },
   {
    "key": "ndimonitor",
@@ -659,7 +1076,14 @@
    "kind": "app",
    "about": "Shows an NDI video source on the Mac",
    "app": "/Applications/NDI Mantra Monitor.app",
-   "bundle": "com.mantraproductions.ndimonitor"
+   "bundle": "com.mantraproductions.ndimonitor",
+   "tags": [
+    "Video",
+    "Camera",
+    "Streaming",
+    "Network",
+    "Mantra app"
+   ]
   },
   {
    "key": "sonyremotemac",
@@ -668,7 +1092,13 @@
    "kind": "app",
    "app": "/Applications/Sony Remote (Mantra).app",
    "about": "Finds the Sony α7 V on the network, SSH Access Authentication, live view, ③ REC START / STOP on the camera's own card, card time and battery; API 127.0.0.1:8881 for Queen and Second Take",
-   "bundle": "community.auroville.sonyremote"
+   "bundle": "community.auroville.sonyremote",
+   "tags": [
+    "Camera",
+    "Video",
+    "Network",
+    "Mantra app"
+   ]
   },
   {
    "key": "mkvconverter",
@@ -677,7 +1107,14 @@
    "kind": "app",
    "app": "/Applications/MKV Converter (MPA).app",
    "about": "Watches a folder (Downloads) for MPA recordings and converts them to MOV with time code for Resolve",
-   "bundle": "community.auroville.mkvconverter"
+   "bundle": "community.auroville.mkvconverter",
+   "tags": [
+    "DaVinci Resolve",
+    "Video",
+    "Files and downloads",
+    "Client work",
+    "Mantra app"
+   ]
   },
   {
    "key": "indianmantras",
@@ -686,7 +1123,12 @@
    "kind": "app",
    "app": "/Applications/Indian Mantras (Mantra).app",
    "about": "The Gayatri Mantra and Asato Ma taught word by word: Devanagari, transliteration and meaning, the MA Reader Web highlight, SPEED down to 0.5, a VOICE switcher (Hume, Google Gemini, Speechify); offline",
-   "bundle": "community.auroville.indianmantras"
+   "bundle": "community.auroville.indianmantras",
+   "tags": [
+    "Voice",
+    "Tutorial and school",
+    "Mantra app"
+   ]
   },
   {
    "key": "screencopy",
@@ -695,7 +1137,13 @@
    "kind": "app",
    "app": "/Applications/Screen Copy (Mantra).app",
    "about": "Tabbed scrcpy client: finds every phone over USB, Wi-Fi and Tailscale, one card per phone, live picture, sound pre-fader on the Mac, the phones' own volume at the bottom",
-   "bundle": "community.auroville.screencopy"
+   "bundle": "community.auroville.screencopy",
+   "tags": [
+    "Phone",
+    "Screen",
+    "Audio",
+    "Mantra app"
+   ]
   },
   {
    "key": "skeleton",
@@ -704,7 +1152,13 @@
    "kind": "app",
    "app": "/Applications/Skeleton (Mantra).app",
    "about": "Looks at the camera you choose and draws your body pose with Apple Vision (all on the Mac); a target pose as a white ghost, green/yellow/red per limb, three levels, a voice-guided session, RECORD to a skeleton file and RENDER MANNEQUIN in Blender",
-   "bundle": "community.auroville.skeleton"
+   "bundle": "community.auroville.skeleton",
+   "tags": [
+    "AI",
+    "Camera",
+    "Video",
+    "Mantra app"
+   ]
   },
   {
    "key": "cleanstart",
@@ -713,7 +1167,11 @@
    "kind": "app",
    "app": "/Applications/Clean Start (Mantra).app",
    "about": "One window: CLEAN START switches every non-Apple item that starts by itself off for the next login or boot, NORMAL START brings everything back as it was except what you switched yourself, and a list of every startup item with its own switch; Apple's own items are never touched",
-   "bundle": "com.mantra.cleanstart"
+   "bundle": "com.mantra.cleanstart",
+   "tags": [
+    "System",
+    "Mantra app"
+   ]
   },
   {
    "key": "queen",
@@ -722,7 +1180,12 @@
    "kind": "app",
    "app": "/Applications/Queen.app",
    "about": "Queen, formerly Groq/Queen AI Studio (Mantra): chat, her skills, WhatsApp drafts, API 127.0.0.1:8765",
-   "bundle": "community.auroville.groqaistudio"
+   "bundle": "community.auroville.groqaistudio",
+   "tags": [
+    "AI",
+    "Automation",
+    "Mantra app"
+   ]
   },
   {
    "key": "workflow",
@@ -731,7 +1194,14 @@
    "kind": "app",
    "app": "/Applications/Mantra Workflow (Mantra).app",
    "about": "The hand-pack cards, refreshed by themselves; drag picture and text out; watches Downloads and tells Claude; door 127.0.0.1:8984",
-   "bundle": "community.auroville.mantraworkflow"
+   "bundle": "community.auroville.mantraworkflow",
+   "tags": [
+    "Claude",
+    "AI",
+    "Automation",
+    "Files and downloads",
+    "Mantra app"
+   ]
   },
   {
    "key": "audiopluginhost",
@@ -740,7 +1210,12 @@
    "kind": "app",
    "app": "/Applications/Audio Plugin Host (Mantra).app",
    "about": "Python API host for the Mac's VST3/AU plugins (Gullfoss, FabFilter, RX 11, Master Plan) via pedalboard: open, set parameters, process files offline; the window shows every action live, the chain, the job and its meters; API 127.0.0.1:8968, command aphost",
-   "bundle": "community.auroville.audiopluginhost"
+   "bundle": "community.auroville.audiopluginhost",
+   "tags": [
+    "Audio",
+    "Automation",
+    "Mantra app"
+   ]
   }
  ]
 }

@@ -4,7 +4,7 @@
 // and the COPPER kit (ui/mantra.css) are copied unchanged into the app by build.sh.
 //
 //   GET  /                    the page
-//   GET  /api/apps            {version, folders, apps: [the row of star-rows.json as it stands + folder, on, usable]}
+//   GET  /api/apps            {version, folders, tags, apps: [the row of star-rows.json as it stands + folder, on, usable]}
 //   GET  /icon/<key>          the app's own icon, 128 px
 //   POST /api/open {key}      starts the app or brings its window; there is no call that closes one
 //   POST /api/update          looks for a newer star now
@@ -82,7 +82,9 @@ final class PageServer {
         case ("GET", "/api/layout"): json(c, readJSON(PageServer.LAYOUT) ?? [:])
         case ("POST", "/api/layout"):
             guard let ask = ask else { send(c, 400); return }
-            writeJSON(ask, PageServer.LAYOUT); json(c, ["ok": true])
+            // the panels and the tag chips each send their own keys into one file; {} (Reset layout) empties it
+            let old = readJSON(PageServer.LAYOUT) as? [String: Any] ?? [:]
+            writeJSON(ask.isEmpty ? [:] : old.merging(ask) { $1 }, PageServer.LAYOUT); json(c, ["ok": true])
         case ("POST", "/api/open"):
             guard let r = star.rows.first(where: { $0.key == ask?["key"] as? String }) else { send(c, 404); return }
             guard star.usable(r) else { send(c, 409); return }
@@ -105,7 +107,7 @@ final class PageServer {
             a["folder"] = star.group(r); a["on"] = star.isOn(r); a["usable"] = star.usable(r)
             return a
         }
-        return ["version": VERSION, "folders": star.folders, "apps": list]
+        return ["version": VERSION, "folders": star.folders, "tags": star.tags, "apps": list]
     }
 
     private func icon(_ r: Row) -> Data? {

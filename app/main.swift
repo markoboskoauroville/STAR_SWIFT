@@ -19,6 +19,8 @@
 // Swiftstar"). This app is the only star in the menu bar and starts at login (LaunchAgent com.mantra.star, Login.swift).
 // star-time.json (how long each runs) keeps the Lua star's format: this app writes its kind-"app" rows, keeping the
 // other keys as they are.
+// v24 (26.12.2026, Marko: "give them different tags so I can filter them with the tags"): every row has tags, the page has a chip
+// for each; search finds by name, about and tag (rows.json, web/index.html)
 
 import AppKit
 
@@ -30,7 +32,7 @@ import AppKit
 // v18 (23.12.2026): the star registers itself to start at login (Login.swift) and asks to update at start
 // v22 (26.12.2026, Marko: "When I hover over star, I have some annoying pop-up coming up. I don't want pop-up ... the list is
 // not static. It's blinking."): nothing on hover, no card and no tooltip; the page's list stands still (Page.swift json)
-let VERSION = 23
+let VERSION = 24
 // a test star beside his (tests/page_test.cjs): no width in the menu bar, and it opens an app without bringing it to the front
 let TEST = ProcessInfo.processInfo.environment["STAR_TEST"] != nil
 let APP_NAME = "Star (Mantra)"
@@ -55,7 +57,7 @@ struct Row: Codable {
     var pin: String?
     var path: String? { app.map { NSString(string: $0).expandingTildeInPath } }
 }
-struct RowsFile: Codable { var folders: [String]?; var rows: [Row] }
+struct RowsFile: Codable { var folders: [String]?; var tags: [String]?; var rows: [Row] }
 
 func readJSON(_ path: String) -> Any? {
     guard let d = FileManager.default.contents(atPath: path) else { return nil }
@@ -106,6 +108,7 @@ final class Star {
     var rows: [Row] = []
     var raw: [String: [String: Any]] = [:]      // each row as it stands in the file, with every field (the page shows it)
     var folders: [String] = []
+    var tags: [String] = []                      // the page's chips, in their order
     var luaOn: [String: Bool] = [:]
     var hsUp = false
 
@@ -113,7 +116,7 @@ final class Star {
         let path = FileManager.default.fileExists(atPath: ROWS_FILE) ? ROWS_FILE
             : (Bundle.main.path(forResource: "rows", ofType: "json") ?? ROWS_FILE)
         if let d = FileManager.default.contents(atPath: path), let f = try? JSONDecoder().decode(RowsFile.self, from: d) {
-            rows = f.rows; folders = f.folders ?? []
+            rows = f.rows; folders = f.folders ?? []; tags = f.tags ?? []
             let all = ((try? JSONSerialization.jsonObject(with: d)) as? [String: Any])?["rows"] as? [[String: Any]] ?? []
             raw = Dictionary(all.compactMap { a in (a["key"] as? String).map { ($0, a) } }, uniquingKeysWith: { a, _ in a })
         }

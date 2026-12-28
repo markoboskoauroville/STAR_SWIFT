@@ -9,6 +9,10 @@
 #version{background:none;border:0;padding:0;font:600 12px var(--mono)}
 #search{flex:1;min-width:180px;max-width:460px}
 #running{margin-left:auto}
+#chips{display:flex;flex-wrap:wrap;gap:4px;padding:10px 20px}
+#chips button{background:none;border:1px solid var(--ln);border-radius:var(--r-chip);color:var(--mu);padding:2px 9px;font:12px/1.6 var(--sans);cursor:pointer}
+#chips button small{font:10px var(--mono);margin-left:5px;opacity:.7}
+#chips button[aria-pressed=true]{color:var(--ac);border-color:var(--ac)}
 #toggles{padding:0 20px 12px}
 #cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:0 20px 20px;align-items:start}
 @media(max-width:980px){#cols{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -29,6 +33,7 @@
 <header class="mp-bar"><span class="mp-brand">Star</span><button type="button" class="mp-link" id="version" title="Look for a newer version"></button>
 <input class="mp-input" id="search" type="search" placeholder="Search the apps" aria-label="Search the apps" autocomplete="off" spellcheck="false" autofocus>
 <span class="mp-label" id="running"></span><span id="menu"></span></header>
+<div id="chips" role="group" aria-label="Filter by tag"></div>
 <div id="toggles"></div>
 <main id="cols"><div data-panel-col="1"></div><div data-panel-col="2"></div><div data-panel-col="3"></div></main>
 <script src="/ui/panels.js"></script>
@@ -37,14 +42,30 @@ const $ = id => document.getElementById(id), el = (t, c, x) => { const e = docum
 const get = () => fetch("/api/apps", { cache: "no-store" }).then(r => r.json());
 const post = (u, b) => fetch(u, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(b || {}) });
 // what the page is built from; when it changes (a new row, a new star) the page builds itself again
-const shape = d => JSON.stringify([d.version, d.folders, d.apps.map(a => ({ ...a, on: 0 }))]);
+const shape = d => JSON.stringify([d.version, d.folders, d.tags, d.apps.map(a => ({ ...a, on: 0 }))]);
 let built = "", P = null;
+// the tag chips (ST20c): several = the apps that carry all of them; the choice is kept in the layout file beside the panels
+const NONE = "Untagged", picked = new Set(), tagsOf = a => a.tags && a.tags.length ? a.tags : [NONE];
+function paint() { for (const c of $("chips").children) c.setAttribute("aria-pressed", String(c.dataset.tag ? picked.has(c.dataset.tag) : !picked.size)); }
+function pick(t) {
+  if (!t) picked.clear(); else if (!picked.delete(t)) picked.add(t);
+  paint(); P.find(); post("/api/layout?page=star", { tags: [...picked] });
+}
+function chips(d) {
+  const n = new Map((d.tags || []).map(t => [t, 0]));
+  for (const a of d.apps) for (const t of tagsOf(a)) n.set(t, (n.get(t) || 0) + 1);
+  $("chips").replaceChildren(...[["", 0], ...n].filter(([t, c]) => !t || c).map(([t, c]) => {
+    const b = el("button", "", t || "All"); b.type = "button"; b.dataset.tag = t; if (t) b.append(" ", el("small", "", c));
+    b.onclick = () => pick(t); return b;
+  }));
+  paint();
+}
 
 function row(a) {
   // "Task Viewer (Mantra) (what is running ...)": the name, then what it is
   const b = el("button", "app"), t = el("span", "t"), name = a.name.split(" (")[0];
   b.type = "button"; b.dataset.key = a.key; b.title = a.name + (a.about ? "\n" + a.about : "");
-  b.dataset.find = a.key + " " + a.folder;
+  b.dataset.find = a.key + " " + a.folder + " " + tagsOf(a).join(" "); b.dataset.tags = JSON.stringify(tagsOf(a));
   if (a.usable) { const i = el("img"); i.src = "/icon/" + encodeURIComponent(a.key) + "?v=" + built.length; i.alt = ""; b.append(i); } else b.append(el("span", "none"));
   t.append(el("b", "", name), el("small", "", a.usable ? a.about || "" : "not installed"));
   b.append(t, el("span", "mark"));
@@ -64,8 +85,14 @@ function build(d) {
     const i = tall.indexOf(Math.min(...tall)); cols[i].append(s); tall[i] += list.length + 1;
   }
   $("version").textContent = "v" + d.version;
+  chips(d);
   marks(d);
-  window.P = P = Panels.init({ page: "star", layoutUrl: "/api/layout", toggles: $("toggles"), menu: $("menu"), search: $("search"), items: "[data-key]" });
+  window.P = P = Panels.init({ page: "star", layoutUrl: "/api/layout", toggles: $("toggles"), menu: $("menu"), search: $("search"), items: "[data-key]",
+    filter: () => picked.size ? i => { const t = JSON.parse(i.dataset.tags); return [...picked].every(x => t.includes(x)); } : null });
+  fetch("/api/layout?page=star", { cache: "no-store" }).then(r => r.json()).then(l => {
+    for (const t of l.tags || []) if ([...$("chips").children].some(c => c.dataset.tag === t)) picked.add(t);
+    paint(); P.find();
+  }).catch(() => {});
 }
 // touches only a row whose state changed
 function marks(d) {

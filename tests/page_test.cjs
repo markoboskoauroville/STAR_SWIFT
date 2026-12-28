@@ -1,4 +1,4 @@
-// The star's page (v21) in Chrome off-screen, on the built star of build/ with a config of its own (CFFIXED_USER_HOME: his
+// The star's page (v21; tags and chips v24) in Chrome off-screen, on the built star of build/ with a config of its own (CFFIXED_USER_HOME: his
 // files, his layout and the installed star are not touched). Starts and stops everything itself; about half a minute.
 //   NO_INSTALL=1 ./build.sh && node tests/page_test.cjs
 // It runs beside Marko and waits for nobody (v22): STAR_TEST=1 gives the test star no width in the menu bar and opens an app
@@ -30,7 +30,7 @@ const want = (k, got, exp) => { const ok = JSON.stringify(got) === JSON.stringif
     const post = (p, body, h) => fetch(url + p, { method: 'POST', headers: { 'Content-Type': 'application/json', ...h }, body: JSON.stringify(body || {}) }).then(r => r.status);
     await until(() => fetch(url + '/health').then(r => r.ok, () => false), 5000);
     b = await chromium.launch({ channel: 'chrome' });
-    const open = async size => { const p = await (await b.newContext({ viewport: size || { width: 1300, height: 900 } })).newPage(); p.on('pageerror', e => want('page error', e.message, '')); await p.goto(url); await p.waitForSelector('[data-key]'); await p.evaluate(() => window.P.ready); return p; };
+    const open = async size => { const p = await (await b.newContext({ viewport: size || { width: 1300, height: 900 } })).newPage(); p.on('pageerror', e => want('page error', e.message, '')); await p.goto(url); await p.waitForSelector('[data-key]', { state: 'attached' }); await p.evaluate(() => window.P.ready); return p; };
     const p = await open();
 
     // every row, in its folder, with its picture
@@ -53,6 +53,39 @@ const want = (k, got, exp) => { const ok = JSON.stringify(got) === JSON.stringif
     await p.fill('#search', 'qqxzz'); want('nothing found', [await visible(), await p.textContent('.pn-none')], [[], 'nothing found']);
     await p.hover('#search'); const f = await p.locator('#search').boundingBox(); await p.mouse.click(f.x + f.width - 13, f.y + f.height / 2);
     want('the X empties it', [await p.inputValue('#search'), (await visible()).length > 20], ['', true]);
+
+    // tags (ST20c, Marko: "give them different tags so I can filter them with the tags")
+    const tags = file.tags || [];
+    want('every row has 2 to 5 tags from the list', rows.filter(r => !(r.tags && r.tags.length >= 2 && r.tags.length <= 5 && new Set(r.tags).size === r.tags.length && r.tags.every(t => tags.includes(t)))).map(r => r.key), []);
+    const tagged = (...t) => rows.filter(r => t.every(x => (r.tags || []).includes(x))).map(r => r.key).sort();
+    const seenKeys = async () => (await visible()).sort();
+    const chip = t => p.locator(`#chips button[data-tag="${t}"]`);
+    const press = t => chip(t).click({ timeout: 2000 }).catch(() => want('the chip ' + (t || 'All') + ' can be pressed', false, true));
+    want('one chip for each tag, with its count, and All', await p.evaluate(() => [...document.querySelectorAll('#chips button')].map(b => b.textContent.trim())), ['All', ...tags.map(t => t + ' ' + tagged(t).length)]);
+    await press('Ableton Live');
+    want('chip Ableton Live: exactly the rows tagged so', await seenKeys(), tagged('Ableton Live'));
+    const look = t => chip(t).evaluate(e => [getComputedStyle(e).color, getComputedStyle(e).borderTopColor, getComputedStyle(e).backgroundColor, e.getAttribute('aria-pressed')], null, { timeout: 2000 }).catch(() => null);
+    want('a chip that is on: orange words and line, no fill', await look('Ableton Live'), ['rgb(233, 133, 59)', 'rgb(233, 133, 59)', 'rgba(0, 0, 0, 0)', 'true']);
+    want('a chip that is off: gray', await look('Claude'), ['rgb(165, 153, 138)', 'rgb(59, 50, 41)', 'rgba(0, 0, 0, 0)', 'false']);
+    await press('MIDI and controllers');
+    want('two chips: the rows that carry both', await seenKeys(), tagged('Ableton Live', 'MIDI and controllers'));
+    await p.fill('#search', 'remote');
+    want('chips and a typed word narrow together', await seenKeys(), ['oxi']);
+    await p.hover('#search'); const f2 = await p.locator('#search').boundingBox(); await p.mouse.click(f2.x + f2.width - 13, f2.y + f2.height / 2);
+    want('the X empties the word, the chips stay', [await p.inputValue('#search'), await seenKeys()], ['', tagged('Ableton Live', 'MIDI and controllers')]);
+    await until(() => fetch(url + '/api/layout?page=star').then(r => r.json()).then(j => (j.tags || []).length === 2), 3000);
+    const c = await open();
+    want('another window: the same chips', await c.evaluate(() => [...document.querySelectorAll('#chips button[aria-pressed=true]')].map(b => b.dataset.tag)), ['Ableton Live', 'MIDI and controllers']);
+    want('and the fold is still remembered beside them', await c.locator(`[data-panel][data-title="${g}"]`).evaluate(e => e.classList.contains('pn-folded')), true);
+    await press('');
+    await panel.locator('.pn-fold').click();
+    want('All: every app is back', (await seenKeys()).length, rows.length);
+    await panel.locator('.pn-fold').click();
+    await p.fill('#search', 'midi and controllers');
+    const found = await seenKeys();
+    want('a typed tag finds its apps', tagged('MIDI and controllers').filter(k => !found.includes(k)), []);
+    await p.fill('#search', '');
+    want('no Untagged chip while every row has tags', await chip('Untagged').count(), 0);
 
     // the layout is the star's: another browser sees the same fold
     await until(() => fetch(url + '/api/layout?page=star').then(r => r.json()).then(j => (j.folded || []).length), 3000);
@@ -108,6 +141,16 @@ const want = (k, got, exp) => { const ok = JSON.stringify(got) === JSON.stringif
     want('no other app started or ended', [[...after.keys()].filter(i => !before.has(i) && !mine.includes(i)).map(i => after.get(i)), [...before.keys()].filter(i => !after.has(i)).map(i => before.get(i))], [[], []]);
     mine.forEach(i => process.kill(i)); await until(async () => !(await mark())[0], 8000);
     want('it ended: the mark is white again', await mark(), [false, 'rgb(255, 255, 255)']); mine = [];
+
+    // a new row without tags shows under its own chip
+    fs.writeFileSync(path.join(conf, 'rows.new'), JSON.stringify({ ...file, rows: [...rows, { key: 'newrow', name: 'A new row', group: 'Mac', kind: 'app', app: '/Applications/No Such.app' }] }));
+    fs.renameSync(path.join(conf, 'rows.new'), path.join(conf, 'star-rows.json'));   // the star watches the folder
+    await until(() => fetch(url + '/api/apps').then(r => r.json()).then(j => j.apps.some(a => a.key === 'newrow')), 8000);
+    const u = await open();
+    await u.locator('#chips button[data-tag="Untagged"]').click({ timeout: 3000 }).catch(() => {});
+    want('Untagged: the row without tags, alone', await u.evaluate(() => [...document.querySelectorAll('[data-key]')].filter(e => e.offsetHeight).map(e => e.dataset.key)), ['newrow']);
+  } catch (e) {
+    console.log('FAIL  the test broke off: ' + e.message.split('\n')[0]); bad++;
   } finally {
     mine.forEach(i => { try { process.kill(i); } catch (e) {} });
     if (b) await b.close();
