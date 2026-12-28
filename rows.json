@@ -69,7 +69,9 @@
     "System",
     "Monitor",
     "Mantra app"
-   ]
+   ],
+   "what": "A simple task manager of the Mac: what runs now and what starts with it, and from one place: QUIT it or switch its AUTO-START.",
+   "why": "Marko, 14.10.2026: \"In the Swift matrix, I can just see the list, it's like a task manager of all Applications which are auto-starting and open right now. And I can from this one point I can close them or make them start with the computer ... It should listen and behave and be silent.\""
   },
   {
    "key": "taskviewer",
@@ -83,7 +85,9 @@
     "System",
     "Monitor",
     "Mantra app"
-   ]
+   ],
+   "what": "A small Mac window that shows what is running and how much of the processor each thing uses. It only looks: it never kills, pauses, renices or changes anything.",
+   "why": "Marko, 5.12.2026: \"It shows me what is running and what percentage of processor it is using. Just a viewer, a simple one.\""
   },
   {
    "key": "dispatcher",
@@ -157,7 +161,9 @@
     "Files and downloads",
     "System",
     "Mantra app"
-   ]
+   ],
+   "what": "Two panes, left and right, with the size beside every folder. COPY and MOVE put the selection into ONE queue, one copy or move at a time; the downloads below.",
+   "why": "Marko, 5.11.2026: \"We need to use our Download app to be Download and Copy Move app ... put everything in the queue. We are not moving files multiple at the same time.\""
   },
   {
    "key": "netaggregate",
@@ -339,7 +345,9 @@
     "Files and downloads",
     "System",
     "Mantra app"
-   ]
+   ],
+   "what": "One app, two engines. TERMINAL (find: walks the folder, names) and SPOTLIGHT (the Mac's index, names and contents, live as he types).",
+   "why": "Marko, 10.9.2026: \"I want to have a simple user interface as a small web page, and it will give me the location of the file. I put the source folder, and it will give me a link.\""
   },
   {
    "key": "dock",
@@ -611,7 +619,9 @@
     "Keyboard and mouse",
     "Screen",
     "Mantra app"
-   ]
+   ],
+   "what": "One blob, like the classic macOS volume blob but bigger, showing the key just pressed until the next press: letters, digits, every modifier, arrows, F1–F20, the keypad, the media keys.",
+   "why": "Marko, 1.11.2026: \"I just need one blob\". The blob is the whole app: no window, no Dock icon, no history."
   },
   {
    "key": "keyboardlight",

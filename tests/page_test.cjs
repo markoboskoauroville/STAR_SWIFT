@@ -1,4 +1,4 @@
-// The star's page (v21; tags and chips v24) in Chrome off-screen, on the built star of build/ with a config of its own (CFFIXED_USER_HOME: his
+// The star's page (v21; tags and chips v24; the ID card with Start / Stop v26) in Chrome off-screen, on the built star of build/ with a config of its own (CFFIXED_USER_HOME: his
 // files, his layout and the installed star are not touched). Starts and stops everything itself; about half a minute.
 //   NO_INSTALL=1 ./build.sh && node tests/page_test.cjs
 // It runs beside Marko and waits for nobody (v22): STAR_TEST=1 gives the test star no width in the menu bar and opens an app
@@ -8,6 +8,7 @@ const { spawn, execFileSync } = require('child_process');
 const fs = require('fs'), os = require('os'), path = require('path');
 const ROOT = path.dirname(__dirname), BIN = path.join(ROOT, 'build/Star (Mantra).app/Contents/MacOS/Star');
 const SMALL = ['keyboardlight'];
+const FIVE = ['taskviewer', 'matrix', 'find', 'keyboardmonitor', 'download'];      // the rows with a text (v26, the proof)
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const sh = (c, ...a) => { try { return execFileSync(c, a, { encoding: 'utf8' }); } catch (e) { return ''; } };
 const until = async (f, ms) => { const t = Date.now(); for (;;) { const v = await f(); if (v || Date.now() - t > ms) return v; await sleep(200); } };
@@ -94,11 +95,12 @@ const want = (k, got, exp) => { const ok = JSON.stringify(got) === JSON.stringif
     want('narrow window: nothing over the side', await q.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
     await panel.locator('.pn-fold').click();
 
-    // no way to close an app
+    // the list has no way to close an app; the one call that quits is the card's (tools/check_quit.py)
     want('no words that close', /\bQUIT\b|AUTO-START|ALL OFF|CLOSE APP/.test(await p.evaluate(() => [...document.querySelectorAll('button,a,[role=button]')].filter(e => !e.dataset.key).map(e => e.textContent + ' ' + e.title).join(' ').toUpperCase())), false);
-    for (const c of ['quit', 'close', 'stop', 'off', 'toggle', 'kill']) want('no call /api/' + c, await post('/api/' + c, { key: 'monitor' }), 404);
+    for (const c of ['close', 'stop', 'off', 'toggle', 'kill']) want('no call /api/' + c, await post('/api/' + c, { key: 'monitor' }), 404);
     want('a foreign page is refused', await post('/api/open', { key: 'nothing' }, { Origin: 'http://example.com' }), 403);
     want('an unknown app is refused', await post('/api/open', { key: 'nothing' }), 404);
+    want('quit: a foreign page, an unknown app, no app, a list of apps are refused', [await post('/api/quit', { key: 'nothing' }, { Origin: 'http://example.com' }), await post('/api/quit', { key: 'nothing' }), await post('/api/quit', {}), await post('/api/quit', { key: SMALL })], [403, 404, 404, 404]);
 
     // the list stands still (v22, Marko: "the list is not static. It's blinking"): v21 loaded the whole page again at each poll
     await p.evaluate(() => {
@@ -127,7 +129,6 @@ const want = (k, got, exp) => { const ok = JSON.stringify(got) === JSON.stringif
     const outlines = () => p.evaluate(() => Object.fromEntries([...document.querySelectorAll('[data-key]')].map(e => { const c = getComputedStyle(e); return [e.dataset.key, c.outlineStyle === 'none' ? '' : [c.outlineStyle, c.outlineWidth, c.outlineColor, c.outlineOffset].join(' ') + ' / ' + c.boxShadow]; })));
     const lined = o => Object.keys(o).filter(k => o[k]).sort();
     const running = () => p.evaluate(() => [...document.querySelectorAll('[data-key].on')].map(e => e.dataset.key).sort());
-    // the click: opens it, the mark turns green
     const r = SMALL.map(k => rows.find(x => x.key === k)).find(x => x && fs.existsSync(x.app) && !pids(x.app).length);
     if (!r) { want('a small app of ours that is not running', null, SMALL); return; }
     const mark = () => p.evaluate(k => { const e = document.querySelector(`[data-key="${k}"]`); return [e.classList.contains('on'), getComputedStyle(e.querySelector('.mark')).backgroundColor]; }, r.key);
@@ -137,10 +138,51 @@ const want = (k, got, exp) => { const ok = JSON.stringify(got) === JSON.stringif
     want('its row has no outline', was[r.key], '');
     want('the outlined rows are the running ones (' + (await running()).length + ')', lined(was), await running());
     want('and each is the thin red line', [...new Set(Object.values(was).filter(Boolean))], [RED]);
-    await p.click(`[data-key="${r.key}"]`);
+    // the ID card (ST20d, Marko: "When I click on any app ... I am opening its ID card"): a click or Enter opens it, nothing starts
+    const calls = []; p.on('request', q => { if (q.method() === 'POST' && /\/api\/(open|quit)$/.test(q.url())) calls.push(q.url().split('/').pop() + ' ' + JSON.parse(q.postData()).key); });
+    const short = x => x.name.split(' (')[0], row = k => p.locator(`[data-key="${k}"]`);
+    const card = () => p.evaluate(() => { const c = document.querySelector('#card'); if (!c || !c.offsetHeight) return null; const t = q => { const e = c.querySelector(q); return e && e.offsetHeight ? e.textContent.trim() : null; }; return { name: t('h1'), what: t('#what'), why: t('#why'), none: t('#nothing') }; });
+    const button = () => p.evaluate(() => { const b = document.querySelector('#start'), c = getComputedStyle(b); return [b.textContent.trim(), c.backgroundColor, b.disabled]; });
+    const OFF = ['Start', 'rgba(0, 0, 0, 0)', false], ON = ['Stop', 'rgb(233, 133, 59)', false];   // on is orange, off is gray
+    const back = () => p.click('#back');
+    await press('Keyboard and mouse'); await p.fill('#search', 'keyboard'); const list = await visible();
+    await row(r.key).click(); await sleep(2000);
+    mine = pids(r.app);                          // a page that still starts it at the click: closed at the end
+    want('a click on a row opens its card, not the app', [(await card() || {}).name, mine, calls], [short(r), [], []]);
+    if (!await card()) return;
+    want('the list steps aside', await visible(), []);
+    want('a row without text: the grey line', await card(), { name: short(r), what: null, why: null, none: 'No description yet' });
+    want('the line is grey', await p.evaluate(() => getComputedStyle(document.querySelector('#nothing')).color), 'rgb(165, 153, 138)');
+    await p.mouse.move(5, 895); await sleep(400);
+    want('one button, Start, grey while the app is off', [await p.locator('#card button:visible').allTextContents().then(t => t.filter(x => /start|stop/i.test(x)).length), await button()], [1, OFF]);
+    want('the card has the icon', await p.evaluate(async () => { const i = document.querySelector('#card img'); await i.decode().catch(() => {}); return i.naturalWidth > 0; }), true);
+    const kept = () => p.evaluate(() => [document.querySelector('#search').value, ...[...document.querySelectorAll('#chips [aria-pressed=true]')].map(b => b.dataset.tag)]);
+    await back(); want('Back: the search words and the chip kept', [await card(), await kept(), await visible()], [null, ['keyboard', 'Keyboard and mouse'], list]);
+    await row(r.key).focus(); await p.keyboard.down('Enter'); await p.keyboard.down('Enter'); await p.keyboard.down('Enter'); await p.keyboard.up('Enter'); await sleep(500);
+    want('Enter, also held, opens the card and starts nothing', [(await card() || {}).name, pids(r.app), calls], [short(r), [], []]);
+    await p.keyboard.press('Escape'); want('Esc is Back too', [await card(), await kept()], [null, ['keyboard', 'Keyboard and mouse']]);
+    await row(r.key).click(); await p.fill('#search', 'keyboard m');
+    want('typing in the search goes back to the list', [await card(), (await visible()).includes('keyboardmonitor')], [null, true]);
+    await p.fill('#search', ''); await press('');
+    await p.evaluate(() => { STILL.touched = []; });    // the search and the chip hid rows, as they should; from here only the card
+    await p.evaluate(() => scrollTo({ top: 500, behavior: 'instant' })); const y = await p.evaluate(() => scrollY);
+    const mid = await p.evaluate(() => [...document.querySelectorAll('[data-key]')].find(e => { const b = e.getBoundingClientRect(); return b.top > 200 && b.bottom < 600; }).dataset.key);
+    await row(mid).click(); await back(); want('Back: the same scroll place (' + y + ')', [y > 0, await p.evaluate(() => scrollY)], [true, y]);
+    for (const k of FIVE) {
+      const x = rows.find(o => o.key === k); await row(k).click();
+      want('the text of ' + k, [!!x.what && !!x.why, await card()], [true, { name: short(x), what: x.what, why: x.why, none: null }]); await back();
+    }
+    await q.reload(); await q.waitForSelector('[data-key]', { state: 'attached' }); await q.evaluate(() => window.P.ready);   // its panel was folded then
+    await q.locator(`[data-key="${FIVE[0]}"]`).click();
+    want('the narrow window: the card fits', await q.evaluate(() => !!document.querySelector('#card').offsetHeight && document.documentElement.scrollWidth <= innerWidth), true);
+    want('until here nothing was started or stopped', [calls, pids(r.app)], [[], []]);
+    want('and the list was not touched', await still(), { same: true, moved: 0, touched: [] });
+
+    // Start, the only place that opens the app; while it runs the same button is Stop, the only place that quits it
+    await row(r.key).click(); await p.click('#start');
     mine = await until(() => { const x = pids(r.app); return x.length ? x : null; }, 10000) || [];
     const polled = polls;
-    want('a click starts it (pid ' + mine + ')', mine.length, 1);
+    want('Start starts it (pid ' + mine + ')', [mine.length, calls], [1, ['open ' + r.key]]);
     want('it did not take his front window', front() === r.app, false);
     await until(async () => (await mark())[0], 6000);
     want('within two polls (' + (polls - polled) + ')', polls - polled <= 2, true);
@@ -149,12 +191,24 @@ const want = (k, got, exp) => { const ok = JSON.stringify(got) === JSON.stringif
     want('its row has the red outline', now[r.key], RED);
     want('no other row changed its outline', Object.keys(now).filter(k => now[k] !== was[k]), [r.key]);
     want('and only its row was touched', await still(), { same: true, moved: 0, touched: [r.key] });
-    await p.click(`[data-key="${r.key}"]`); await sleep(1500);
-    want('a second click leaves it running', pids(r.app), mine);
-    const after = apps();
-    want('no other app started or ended', [[...after.keys()].filter(i => !before.has(i) && !mine.includes(i)).map(i => after.get(i)), [...before.keys()].filter(i => !after.has(i)).map(i => before.get(i))], [[], []]);
-    mine.forEach(i => process.kill(i)); await until(async () => !(await mark())[0], 8000);
-    want('it ended: the mark is white again', await mark(), [false, 'rgb(255, 255, 255)']); mine = [];
+    await until(async () => (await button())[0] === 'Stop' && !(await button())[2], 6000); await p.mouse.move(5, 895); await sleep(400);
+    want('the button is Stop, orange', await button(), ON);
+    want('no word Stop outside the card', await p.evaluate(() => [...document.querySelectorAll('button')].filter(e => !e.closest('#card') && /^stop$/i.test(e.textContent.trim())).length), 0);
+    await back(); await row(r.key).click(); await sleep(500);
+    want('back, and its row again: still running, the card says Stop', [pids(r.app), (await button())[0], calls.length], [mine, 'Stop', 1]);
+    const others = () => { const a = apps(); return [[...a.keys()].filter(i => !before.has(i) && !mine.includes(i)).map(i => a.get(i)), [...before.keys()].filter(i => !a.has(i)).map(i => before.get(i))]; };
+    want('no other app started or ended', others(), [[], []]);
+    // only the pid this test started may be stopped
+    if (mine.length !== 1 || String(pids(r.app)) !== String(mine)) { want('Stop is pressed only on the app of this test', pids(r.app), mine); return; }
+    await p.click('#start');
+    await until(() => !pids(r.app).length, 10000);
+    want('Stop ends it', [pids(r.app), calls], [[], ['open ' + r.key, 'quit ' + r.key]]);
+    await until(async () => !(await mark())[0], 8000); await p.mouse.move(5, 895); await sleep(400);
+    want('the button is Start again', await button(), OFF);
+    want('Stop ended no other app', others(), [[], []]);
+    want('quit of an app that does not run: refused, nothing starts', [await post('/api/quit', { key: r.key }), pids(r.app)], [409, []]);
+    await back();
+    want('the mark is white again', await mark(), [false, 'rgb(255, 255, 255)']); mine = [];
     want('and the outline is gone', (await outlines())[r.key], '');
 
     // a new row without tags shows under its own chip

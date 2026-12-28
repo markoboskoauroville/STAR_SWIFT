@@ -29,7 +29,18 @@
 .app b{font-weight:500}.app small{color:var(--mu);font-size:12px}
 .app .mark{width:9px;height:9px;border-radius:50%;background:#fff;flex:none}
 .app.on .mark{background:var(--on)}
-.app[aria-disabled=true]{opacity:.45;cursor:default}.app[aria-disabled=true] .mark{visibility:hidden}
+.app.away{opacity:.45}.app.away .mark{visibility:hidden}
+/* the ID card (v26): it takes the list's place; the list stays as it is behind it */
+#card{display:none;max-width:680px;padding:12px 20px 40px}
+.carded #card{display:block}.carded #chips,.carded #toggles,.carded #cols{display:none}
+#card header{display:flex;align-items:center;flex-wrap:wrap;gap:16px;margin:20px 0 28px}
+#card img{width:72px;height:72px;flex:none}
+#card h1{flex:1;min-width:180px;margin:0;font:500 26px/1.25 var(--sans);overflow-wrap:anywhere;outline:0}
+#card h2{margin:0 0 6px;font:600 12px var(--sans);color:var(--mu)}
+#card p{margin:0 0 24px;font:15px/1.6 var(--sans);overflow-wrap:anywhere}
+#card #nothing{color:var(--mu)}
+#card [hidden]{display:none}
+#start{min-width:110px;justify-content:center}#start:disabled{opacity:.45;cursor:default}
 </style></head>
 <body class="mp">
 <header class="mp-bar"><span class="mp-brand">Star</span><button type="button" class="mp-link" id="version" title="Look for a newer version"></button>
@@ -38,6 +49,13 @@
 <div id="chips" role="group" aria-label="Filter by tag"></div>
 <div id="toggles"></div>
 <main id="cols"><div data-panel-col="1"></div><div data-panel-col="2"></div><div data-panel-col="3"></div></main>
+<article id="card" aria-labelledby="cardname">
+<button type="button" class="mp-btn quiet" id="back">Back</button>
+<header><img id="cardicon" alt=""><h1 id="cardname" tabindex="-1"></h1><button type="button" class="mp-btn quiet" id="start">Start</button></header>
+<section><h2>What it does</h2><p id="what"></p></section>
+<section><h2>Why it was made</h2><p id="why"></p></section>
+<p id="nothing">No description yet</p>
+</article>
 <script src="/ui/panels.js"></script>
 <script>
 const $ = id => document.getElementById(id), el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
@@ -71,10 +89,40 @@ function row(a) {
   if (a.usable) { const i = el("img"); i.src = "/icon/" + encodeURIComponent(a.key) + "?v=" + built.length; i.alt = ""; b.append(i); } else b.append(el("span", "none"));
   t.append(el("b", "", name), el("small", "", a.usable ? a.about || "" : "not installed"));
   b.append(t, el("span", "mark"));
-  b.setAttribute("aria-disabled", String(!a.usable));
-  if (a.usable) b.onclick = () => post("/api/open", { key: a.key }).then(() => setTimeout(look, 700));
+  b.classList.toggle("away", !a.usable);
+  b.onclick = () => show(a);
   return b;
 }
+// the ID card (ST20d): a row opens it, its one button starts the app, or, while it runs, stops it; nothing else does either
+let shown = null, place = 0, pressed = 0;
+const jump = top => scrollTo({ top, behavior: "instant" });      // the kit scrolls smoothly; here it would be seen
+function show(a) {
+  place = scrollY; shown = { ...a, on: document.querySelector(`[data-key="${CSS.escape(a.key)}"]`).classList.contains("on") }; pressed = 0;
+  $("cardname").textContent = a.name.split(" (")[0];
+  $("cardicon").hidden = !a.usable; if (a.usable) $("cardicon").src = "/icon/" + encodeURIComponent(a.key) + "?v=" + built.length;
+  for (const k of ["what", "why"]) { $(k).textContent = a[k] || ""; $(k).parentElement.hidden = !a[k]; }
+  $("nothing").hidden = !!(a.what || a.why);
+  button(); document.body.classList.add("carded"); jump(0);
+  $("cardname").focus();                        // not the button: a held Enter must not start the app
+}
+function hide(focus) {
+  if (!shown) return;
+  const b = document.querySelector(`[data-key="${CSS.escape(shown.key)}"]`);
+  shown = null; document.body.classList.remove("carded");
+  if (focus && b) b.focus({ preventScroll: true });
+  jump(focus ? place : 0);
+}
+// on is orange, off is gray; after a press it waits for the app (6 s at most), so a second click cannot undo the first
+function button() {
+  const b = $("start");
+  b.textContent = shown.on ? "Stop" : "Start"; b.classList.toggle("quiet", !shown.on);
+  b.disabled = !shown.usable || Date.now() - pressed < 6000;
+}
+$("start").onclick = () => { pressed = Date.now(); button();
+  post(shown.on ? "/api/quit" : "/api/open", { key: shown.key }).catch(() => {}).then(() => setTimeout(look, 700)); };
+$("back").onclick = () => hide(true);
+$("search").addEventListener("input", () => hide(false));
+document.addEventListener("keydown", e => { if (e.key === "Escape" && shown) { e.preventDefault(); hide(true); } });
 function build(d) {
   built = shape(d);
   const by = new Map(d.folders.map(f => [f, []]));
@@ -100,12 +148,13 @@ function build(d) {
 function marks(d) {
   const on = new Map(d.apps.map(a => [a.key, a.on]));
   for (const b of document.querySelectorAll("[data-key]")) { const o = !!on.get(b.dataset.key); if (b.dataset.on === String(o)) continue; b.dataset.on = o; b.classList.toggle("on", o); b.setAttribute("aria-label", b.querySelector("b").textContent + (o ? ", running" : "")); }
+  if (shown) { const o = !!on.get(shown.key); if (o !== shown.on) { shown.on = o; pressed = 0; } button(); }
   const n = d.apps.filter(a => a.on).length + " of " + d.apps.length + " running"; if ($("running").textContent !== n) $("running").textContent = n;
 }
 async function look() {
   let d; try { d = await get(); } catch (e) { return; }
   if (!P) return build(d);
-  if (shape(d) !== built && !P.busy() && !$("search").value) return location.reload();
+  if (shape(d) !== built && !P.busy() && !shown && !$("search").value) return location.reload();
   marks(d);
 }
 $("version").onclick = () => post("/api/update");

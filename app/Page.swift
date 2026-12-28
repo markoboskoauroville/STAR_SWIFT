@@ -6,7 +6,8 @@
 //   GET  /                    the page
 //   GET  /api/apps            {version, folders, tags, apps: [the row of star-rows.json as it stands + folder, on, usable]}
 //   GET  /icon/<key>          the app's own icon, 128 px
-//   POST /api/open {key}      starts the app or brings its window; there is no call that closes one
+//   POST /api/open {key}      starts the app or brings its window
+//   POST /api/quit {key}      quits that one app, its own quit; only the ID card's Stop asks for it (v26)
 //   POST /api/update          looks for a newer star now
 //   GET|POST /api/layout      where the panels stand (~/.config/star-page-layout.json)
 import AppKit
@@ -90,6 +91,10 @@ final class PageServer {
             guard star.usable(r) else { send(c, 409); return }
             if r.kind == "app" { star.open(r) } else { star.openLua(r) {} }
             json(c, ["ok": true])
+        case ("POST", "/api/quit"):
+            guard let r = star.rows.first(where: { $0.key == ask?["key"] as? String }) else { send(c, 404); return }
+            guard r.kind == "app", star.isOn(r) else { send(c, 409); return }
+            star.quitApp(r); json(c, ["ok": true])
         case ("POST", "/api/update"):
             json(c, ["ok": true])
             NSApp.activate(ignoringOtherApps: true)

@@ -32,7 +32,9 @@ import AppKit
 // v18 (23.12.2026): the star registers itself to start at login (Login.swift) and asks to update at start
 // v22 (26.12.2026, Marko: "When I hover over star, I have some annoying pop-up coming up. I don't want pop-up ... the list is
 // not static. It's blinking."): nothing on hover, no card and no tooltip; the page's list stands still (Page.swift json)
-let VERSION = 25
+// v26 (26.12.2026, Marko: "It opens each ID card with a start button and a stop button. If the application is running, start
+// becomes stop."): a click on a row opens the app's ID card in the page; its button starts the app or quits it
+let VERSION = 26
 // a test star beside his (tests/page_test.cjs): no width in the menu bar, and it opens an app without bringing it to the front
 let TEST = ProcessInfo.processInfo.environment["STAR_TEST"] != nil
 let APP_NAME = "Star (Mantra)"
@@ -188,6 +190,12 @@ final class Star {
     func open(_ r: Row) {
         picked(r)
         start(r)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { self.clock() }
+    }
+
+    // v26: the ID card's Stop, the one place that quits an app: the app's own quit (it may still ask to save), never a kill
+    func quitApp(_ r: Row) {
+        running(r).forEach { a in a.terminate() }
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { self.clock() }
     }
 

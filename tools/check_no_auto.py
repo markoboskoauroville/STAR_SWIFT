@@ -19,14 +19,18 @@ bad = []
 GONE = ["restore(", "wanted(", "pending.", "remember(", "RUNNING_FILE", "AUTOSTART_FILE", "startSilently", "ompanion",
         "xclusive", "allOff", "All off", "--login", "forceTerminate", "didLaunchApplicationNotification",
         "didTerminateApplicationNotification", "star.toggle", "toggleKey", "'stop'", "func stop(", ".with "]
+quits = 0
 for f in sorted(glob.glob(os.path.join(ROOT, "app/*.swift"))):
     for n, line in enumerate(open(f), 1):
         code = re.sub(r"(^|\s)//.*", "", line)
         where = "%s:%d" % (os.path.basename(f), n)
         bad += ["%s still has %s" % (where, g) for g in GONE if g in code]
-        # terminate() is allowed on the Star itself (NSApp) and on its own helper process p (hs, gh), nothing else
+        # terminate() is allowed on the Star itself (NSApp), on its own helper process p (hs, gh) and, since v26, once in
+        # Star.quitApp (a), which only the ID card's Stop reaches (tools/check_quit.py)
         for who in re.findall(r"([\w$?!)\]]+)\.terminate\(", code):
-            if who not in ("NSApp", "p"): bad.append("%s ends something: %s" % (where, line.strip()))
+            if who == "a" and where.startswith("main.swift"): quits += 1
+            elif who not in ("NSApp", "p"): bad.append("%s ends something: %s" % (where, line.strip()))
+if quits > 1: bad.append("%d places quit an app, only the card's may" % quits)
 rows = json.load(open(os.path.join(ROOT, "rows.json")))
 if rows.get("exclusive"): bad.append("rows.json: exclusive")
 bad += ["rows.json: %s has with" % r["key"] for r in rows["rows"] if r.get("with")]
