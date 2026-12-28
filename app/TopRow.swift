@@ -7,7 +7,6 @@
 import AppKit
 
 enum Ink {
-    static let green = NSColor(red: 0x33/255, green: 0xD1/255, blue: 0x7A/255, alpha: 1)
     static let grey = NSColor(red: 0x7A/255, green: 0x80/255, blue: 0x87/255, alpha: 1)
     static let orange = NSColor(srgbRed: 0xE9/255, green: 0x85/255, blue: 0x3B/255, alpha: 1)   // the COPPER kit's --ac, the one orange
 }
@@ -29,9 +28,9 @@ final class TopRow: NSView {
         let t = NSMutableAttributedString(string: bold, attributes: [.font: NSFont.systemFont(ofSize: 15, weight: .bold), .foregroundColor: NSColor.labelColor])
         t.append(NSAttributedString(string: rest, attributes: [.font: NSFont.systemFont(ofSize: 15), .foregroundColor: NSColor.labelColor]))
         name.attributedStringValue = t
-        on.font = Self.font; on.textColor = Ink.green
+        on.font = Self.font; on.textColor = Ink.orange
         word(off, "OFF", Ink.grey, "Off", "off", offHelp, #selector(pressOff))
-        word(top, "TOP", Ink.grey, "Top", "top", "Always on top: green, the window stays above every other window", #selector(pressTop))
+        word(top, "TOP", Ink.grey, "Top", "top", "Always on top: the window stays above every other window", #selector(pressTop))
         word(perm, "PERMISSIONS", Ink.orange, "Permissions", "permissions", "A permission is missing: this opens its page in System Settings", #selector(pressPermissions))
         close.image = NSImage(systemSymbolName: "xmark", accessibilityDescription: "Close window")?
             .withSymbolConfiguration(.init(pointSize: 12, weight: .semibold))
@@ -67,7 +66,7 @@ final class TopRow: NSView {
         b.setAccessibilityLabel(label); b.setAccessibilityIdentifier(id)
     }
     func paintTop() {
-        word(top, "TOP", onTop ? Ink.green : Ink.grey, "Top", "top", top.toolTip ?? "", #selector(pressTop))
+        word(top, "TOP", onTop ? Ink.orange : Ink.grey, "Top", "top", top.toolTip ?? "", #selector(pressTop))
         top.setAccessibilityValue(onTop ? "on" : "off")
     }
     func showPermissions(_ missing: Bool) { perm.isHidden = !missing }

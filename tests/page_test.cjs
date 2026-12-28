@@ -44,6 +44,23 @@ const want = (k, got, exp) => { const ok = JSON.stringify(got) === JSON.stringif
     want('the version at the top', (await p.textContent('#version')).trim(), 'v' + V);
     want('one search field', await p.locator('input').count(), 1);
 
+    // no green (ST20g2, his rule of 27.12.2026: on is orange, off is gray), on the page and in the order window's first row
+    const ORANGE = 'rgb(233, 133, 59)', GRAY = 'rgb(125, 114, 102)';
+    const greens = () => p.evaluate(() => { const bad = new Set(), green = v => { const [r, g, b, a = 1] = (v.match(/[\d.]+/g) || [0, 0, 0, 0]).map(Number), x = Math.max(r, g, b), d = x - Math.min(r, g, b);
+      if (!a || !d || d / x < 0.3 || x < 90) return false; const h = 60 * (x === r ? (g - b) / d : x === g ? 2 + (b - r) / d : 4 + (r - g) / d); return h >= 75 && h <= 170; };
+      for (const e of document.querySelectorAll('body, body *')) { const c = getComputedStyle(e), seen = [c.color, c.backgroundColor];
+        if (c.borderTopStyle !== 'none') seen.push(c.borderTopColor); if (c.outlineStyle !== 'none') seen.push(c.outlineColor);
+        if (seen.some(green)) bad.add(e.tagName.toLowerCase() + '.' + e.className); } return [...bad]; });
+    const toggles = () => p.evaluate(() => [...new Set([...document.querySelectorAll('.pn-tg')].map(e => (e.classList.contains('on') ? 'on ' : 'off ') + getComputedStyle(e).borderTopColor))]);
+    await p.mouse.move(5, 895); await sleep(400);
+    want('every folder toggle is on, orange', await toggles(), ['on ' + ORANGE]);
+    want('nothing green on the page', await greens(), []);
+    const tg = p.locator('.pn-tg').first(); await tg.click(); await p.mouse.move(5, 895); await sleep(400);
+    want('a folder toggle that is off: gray', await tg.evaluate(e => [e.classList.contains('on'), getComputedStyle(e).color, getComputedStyle(e).borderTopColor]), [false, GRAY, 'rgb(59, 50, 41)']);
+    await tg.click();
+    const top = fs.readFileSync(path.join(ROOT, 'app/TopRow.swift'), 'utf8');
+    want('the order window: ON and TOP on are orange, never green', [/Ink\.green|static let green/.test(top), /on\.textColor = Ink\.orange/.test(top), /onTop \? Ink\.orange : Ink\.grey/.test(top)], [false, true, true]);
+
     // search, also inside a folded panel; the X; nothing found
     const visible = () => p.evaluate(() => [...document.querySelectorAll('[data-key]')].filter(e => e.offsetHeight).map(e => e.dataset.key));
     const g = rows.find(r => r.key === 'taskviewer').group, panel = p.locator(`[data-panel][data-title="${g}"]`);
@@ -132,7 +149,7 @@ const want = (k, got, exp) => { const ok = JSON.stringify(got) === JSON.stringif
     const r = SMALL.map(k => rows.find(x => x.key === k)).find(x => x && fs.existsSync(x.app) && !pids(x.app).length);
     if (!r) { want('a small app of ours that is not running', null, SMALL); return; }
     const mark = () => p.evaluate(k => { const e = document.querySelector(`[data-key="${k}"]`); return [e.classList.contains('on'), getComputedStyle(e.querySelector('.mark')).backgroundColor]; }, r.key);
-    want(r.name.slice(0, 20) + ': off, white', await mark(), [false, 'rgb(255, 255, 255)']);
+    want(r.name.slice(0, 20) + ': off, gray', await mark(), [false, GRAY]);
     const before = apps();
     const was = await outlines();
     want('its row has no outline', was[r.key], '');
@@ -186,7 +203,8 @@ const want = (k, got, exp) => { const ok = JSON.stringify(got) === JSON.stringif
     want('it did not take his front window', front() === r.app, false);
     await until(async () => (await mark())[0], 6000);
     want('within two polls (' + (polls - polled) + ')', polls - polled <= 2, true);
-    want('the page shows it on, green', await mark(), [true, 'rgb(51, 209, 122)']);
+    want('the page shows it on, orange', await mark(), [true, ORANGE]);
+    want('nothing green while it runs', await greens(), []);
     const now = await outlines();
     want('its row has the red outline', now[r.key], RED);
     want('no other row changed its outline', Object.keys(now).filter(k => now[k] !== was[k]), [r.key]);
@@ -208,7 +226,7 @@ const want = (k, got, exp) => { const ok = JSON.stringify(got) === JSON.stringif
     want('Stop ended no other app', others(), [[], []]);
     want('quit of an app that does not run: refused, nothing starts', [await post('/api/quit', { key: r.key }), pids(r.app)], [409, []]);
     await back();
-    want('the mark is white again', await mark(), [false, 'rgb(255, 255, 255)']); mine = [];
+    want('the mark is gray again', await mark(), [false, GRAY]); mine = [];
     want('and the outline is gone', (await outlines())[r.key], '');
 
     // a new row without tags shows under its own chip

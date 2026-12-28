@@ -27,8 +27,10 @@
 .app .t{flex:1;min-width:0}
 .app b,.app small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .app b{font-weight:500}.app small{color:var(--mu);font-size:12px}
-.app .mark{width:9px;height:9px;border-radius:50%;background:#fff;flex:none}
-.app.on .mark{background:var(--on)}
+/* on is orange, off is gray (v28, his rule of 27.12.2026): the dot, and the folder toggles of the shared module */
+.app .mark{width:9px;height:9px;border-radius:50%;background:var(--fa);flex:none}
+.app.on .mark{background:var(--ac)}
+.pn-tg.on{border-color:var(--ac)}
 .app.away{opacity:.45}.app.away .mark{visibility:hidden}
 /* the ID card (v26): it takes the list's place; the list stays as it is behind it */
 #card{display:none;max-width:680px;padding:12px 20px 40px}

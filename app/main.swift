@@ -35,7 +35,7 @@ import AppKit
 // v26 (26.12.2026, Marko: "It opens each ID card with a start button and a stop button. If the application is running, start
 // becomes stop."): a click on a row opens the app's ID card in the page; its button starts the app or quits it
 // v27 (28.12.2026, ST20e): the ID card text (what, why) of ten more rows; rows.json ships inside the app
-let VERSION = 27
+let VERSION = 28
 // a test star beside his (tests/page_test.cjs): no width in the menu bar, and it opens an app without bringing it to the front
 let TEST = ProcessInfo.processInfo.environment["STAR_TEST"] != nil
 let APP_NAME = "Star (Mantra)"
