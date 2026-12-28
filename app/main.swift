@@ -32,7 +32,7 @@ import AppKit
 // v18 (23.12.2026): the star registers itself to start at login (Login.swift) and asks to update at start
 // v22 (26.12.2026, Marko: "When I hover over star, I have some annoying pop-up coming up. I don't want pop-up ... the list is
 // not static. It's blinking."): nothing on hover, no card and no tooltip; the page's list stands still (Page.swift json)
-let VERSION = 24
+let VERSION = 25
 // a test star beside his (tests/page_test.cjs): no width in the menu bar, and it opens an app without bringing it to the front
 let TEST = ProcessInfo.processInfo.environment["STAR_TEST"] != nil
 let APP_NAME = "Star (Mantra)"

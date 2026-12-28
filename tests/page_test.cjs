@@ -122,18 +122,32 @@ const want = (k, got, exp) => { const ok = JSON.stringify(got) === JSON.stringif
     want('Tailscale is on only when the app runs', [...seen].filter(x => !x), []);
     want('four polls later: the same rows, none replaced, none touched', await still(), { same: true, moved: 0, touched: [] });
 
+    // the red outline (ST20h, Marko: "a red outline for ones which are running now"): the kit's --er #ff6f5b, the whole row
+    const RED = 'solid 1px rgb(255, 111, 91) -1px / none';   // style, width, colour, offset / no shadow
+    const outlines = () => p.evaluate(() => Object.fromEntries([...document.querySelectorAll('[data-key]')].map(e => { const c = getComputedStyle(e); return [e.dataset.key, c.outlineStyle === 'none' ? '' : [c.outlineStyle, c.outlineWidth, c.outlineColor, c.outlineOffset].join(' ') + ' / ' + c.boxShadow]; })));
+    const lined = o => Object.keys(o).filter(k => o[k]).sort();
+    const running = () => p.evaluate(() => [...document.querySelectorAll('[data-key].on')].map(e => e.dataset.key).sort());
     // the click: opens it, the mark turns green
     const r = SMALL.map(k => rows.find(x => x.key === k)).find(x => x && fs.existsSync(x.app) && !pids(x.app).length);
     if (!r) { want('a small app of ours that is not running', null, SMALL); return; }
     const mark = () => p.evaluate(k => { const e = document.querySelector(`[data-key="${k}"]`); return [e.classList.contains('on'), getComputedStyle(e.querySelector('.mark')).backgroundColor]; }, r.key);
     want(r.name.slice(0, 20) + ': off, white', await mark(), [false, 'rgb(255, 255, 255)']);
     const before = apps();
+    const was = await outlines();
+    want('its row has no outline', was[r.key], '');
+    want('the outlined rows are the running ones (' + (await running()).length + ')', lined(was), await running());
+    want('and each is the thin red line', [...new Set(Object.values(was).filter(Boolean))], [RED]);
     await p.click(`[data-key="${r.key}"]`);
     mine = await until(() => { const x = pids(r.app); return x.length ? x : null; }, 10000) || [];
+    const polled = polls;
     want('a click starts it (pid ' + mine + ')', mine.length, 1);
     want('it did not take his front window', front() === r.app, false);
     await until(async () => (await mark())[0], 6000);
+    want('within two polls (' + (polls - polled) + ')', polls - polled <= 2, true);
     want('the page shows it on, green', await mark(), [true, 'rgb(51, 209, 122)']);
+    const now = await outlines();
+    want('its row has the red outline', now[r.key], RED);
+    want('no other row changed its outline', Object.keys(now).filter(k => now[k] !== was[k]), [r.key]);
     want('and only its row was touched', await still(), { same: true, moved: 0, touched: [r.key] });
     await p.click(`[data-key="${r.key}"]`); await sleep(1500);
     want('a second click leaves it running', pids(r.app), mine);
@@ -141,6 +155,7 @@ const want = (k, got, exp) => { const ok = JSON.stringify(got) === JSON.stringif
     want('no other app started or ended', [[...after.keys()].filter(i => !before.has(i) && !mine.includes(i)).map(i => after.get(i)), [...before.keys()].filter(i => !after.has(i)).map(i => before.get(i))], [[], []]);
     mine.forEach(i => process.kill(i)); await until(async () => !(await mark())[0], 8000);
     want('it ended: the mark is white again', await mark(), [false, 'rgb(255, 255, 255)']); mine = [];
+    want('and the outline is gone', (await outlines())[r.key], '');
 
     // a new row without tags shows under its own chip
     fs.writeFileSync(path.join(conf, 'rows.new'), JSON.stringify({ ...file, rows: [...rows, { key: 'newrow', name: 'A new row', group: 'Mac', kind: 'app', app: '/Applications/No Such.app' }] }));
