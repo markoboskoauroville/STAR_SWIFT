@@ -176,6 +176,12 @@
    "sf:waveform"
   ],
   [
+   "mantramediaplayer",
+   "MED",
+   "PLA",
+   "sf:film"
+  ],
+  [
    "soundplayer",
    "SND",
    "PLY",
@@ -566,6 +572,7 @@
     "kmrouter",
     "groqqueen",
     "cleanstart",
+    "mantramediaplayer",
     "soundplayer"
    ],
    "note": "Marko 12.11.2026: black, text over it, and a cursor. The gate between his hands and Claude's."
